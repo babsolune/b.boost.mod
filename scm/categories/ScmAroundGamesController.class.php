@@ -3,20 +3,20 @@
  * @copyright   &copy; 2005-2026 PHPBoost
  * @license     https://www.gnu.org/licenses/gpl-3.0.html GNU/GPL-3.0
  * @author      Sebastien LARTIGUE <babsolune@phpboost.com>
- * @version     PHPBoost 6.1 - last update: 2024 06 12
+ * @version     PHPBoost 6.1 - last update: 2026 12 08
  * @since       PHPBoost 6.0 - 2024 06 12
 */
 
 class ScmAroundGamesController extends DefaultModuleController
 {
-	private $category;
+	private mixed $category = null;
 
-	protected function get_template_to_use()
+	protected function get_template_to_use(): FileTemplate
 	{
 		return new FileTemplate('scm/main/ScmAroundGamesController.tpl');
 	}
 
-	public function execute(HTTPRequestCustom $request)
+	public function execute(HTTPRequestCustom $request): SiteDisplayResponse
 	{
 		$this->check_authorizations();
 
@@ -25,7 +25,7 @@ class ScmAroundGamesController extends DefaultModuleController
 		return $this->generate_response();
 	}
 
-	private function build_view(HTTPRequestCustom $request)
+	private function build_view(HTTPRequestCustom $request): void
 	{
 		$now = new Date();
 
@@ -41,13 +41,15 @@ class ScmAroundGamesController extends DefaultModuleController
         // Next games
         $next_games = $next_events = $next_events_games = $next_categories = [];
 
-        $next_results = PersistenceContext::get_querier()->select('SELECT games.*, params.*
+        $next_results = PersistenceContext::get_querier()->select('
+            SELECT games.*, params.*
             FROM ' . ScmSetup::$scm_game_table . ' games
             LEFT JOIN ' . ScmSetup::$scm_params_table . ' params ON params.params_event_id = games.game_event_id
             WHERE games.game_date > :now
             AND (games.game_home_id = params.favorite_team_id OR games.game_away_id = params.favorite_team_id)
             AND games.game_event_id IN (' . $events_id . ')
-            ORDER BY games.game_date', [
+            ORDER BY games.game_date
+            ', [
                 'now' => $now->get_timestamp()
             ]
         );
@@ -63,7 +65,7 @@ class ScmAroundGamesController extends DefaultModuleController
         }
 
         foreach ($next_events as $games) {
-            usort($games, function($a, $b) {
+            usort($games, function($a, $b){
                 return $a['game_date'] - $b['game_date'];
             });
             $next_events_games[] = $games[0];
@@ -75,15 +77,17 @@ class ScmAroundGamesController extends DefaultModuleController
 		]);
 
         // Previous games
-        $prev_games = $prev_events = $prev_events_games = $prev_categories = [];
+        $prev_games = $prev_events = $prev_events_games = [];
 
-        $prev_results = PersistenceContext::get_querier()->select('SELECT games.*, params.*
+        $prev_results = PersistenceContext::get_querier()->select('
+            SELECT games.*, params.*
             FROM ' . ScmSetup::$scm_game_table . ' games
             LEFT JOIN ' . ScmSetup::$scm_params_table . ' params ON params.params_event_id = games.game_event_id
             WHERE games.game_date < :now
             AND (games.game_home_id = params.favorite_team_id OR games.game_away_id = params.favorite_team_id)
             AND games.game_event_id IN (' . $events_id . ')
-            ORDER BY games.game_date', [
+            ORDER BY games.game_date
+            ', [
                 'now' => $now->get_timestamp()
             ]
         );
@@ -91,7 +95,9 @@ class ScmAroundGamesController extends DefaultModuleController
         while ($row = $prev_results->fetch())
         {
             if (!empty($row['game_home_id']) && !empty($row['game_away_id']))
+            {
                 $prev_games[] = $row;
+            }
         }
 
         foreach ($prev_games as $game)
@@ -112,16 +118,19 @@ class ScmAroundGamesController extends DefaultModuleController
 		]);
 	}
 
-	private function get_category()
+	private function get_category(): mixed
 	{
 		if ($this->category === null)
 		{
 			$id = AppContext::get_request()->get_getint('id_category', 0);
 			if (!empty($id))
 			{
-				try {
+				try
+                {
 					$this->category = CategoriesService::get_categories_manager('scm')->get_categories_cache()->get_category($id);
-				} catch (CategoryNotFoundException $e) {
+				}
+                catch (CategoryNotFoundException $e)
+                {
 					$error_controller = PHPBoostErrors::unexisting_page();
 					DispatchManager::redirect($error_controller);
 				}
@@ -134,7 +143,7 @@ class ScmAroundGamesController extends DefaultModuleController
 		return $this->category;
 	}
 
-	private function check_authorizations()
+	private function check_authorizations(): void
 	{
         if (!ScmAuthorizationsService::check_authorizations($this->get_category()->get_id())->read())
         {
@@ -143,7 +152,7 @@ class ScmAroundGamesController extends DefaultModuleController
         }
 	}
 
-	private function generate_response()
+	private function generate_response(): SiteDisplayResponse
 	{
 		$response = new SiteDisplayResponse($this->view);
         $config = ScmConfig::load();
@@ -157,12 +166,14 @@ class ScmAroundGamesController extends DefaultModuleController
 		$breadcrumb = $graphical_environment->get_breadcrumb();
 		$breadcrumb->add($this->lang['scm.module.title'], ScmUrlBuilder::home());
         if ($config->get_homepage() != ScmConfig::GAME_LIST)
-		$breadcrumb->add($this->lang['scm.around.games'], ScmUrlBuilder::display_game_list());
+        {
+            $breadcrumb->add($this->lang['scm.around.games'], ScmUrlBuilder::display_game_list());
+        }
 
 		return $response;
 	}
 
-	public static function get_view()
+	public static function get_view(): FileTemplate
 	{
 		$object = new self('scm');
 		$object->check_authorizations();

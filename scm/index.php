@@ -7,7 +7,7 @@
  * @since       PHPBoost 6.0 - 2024 06 12
 */
 
-define('PATH_TO_ROOT', '../..');
+define('PATH_TO_ROOT', is_dir(__DIR__ . '/../../modules') ? '../..' : '..');
 
 require_once PATH_TO_ROOT . '/kernel/init.php';
 $config = ScmConfig::load();
@@ -15,9 +15,13 @@ $config = ScmConfig::load();
 // Disable/enable left and right columns.
 $columns_disabled = ThemesManager::get_theme(AppContext::get_current_user()->get_theme())->get_columns_disabled();
 if ($config->is_left_column_disabled())
+{
     $columns_disabled->set_disable_left_columns(true);
+}
 if ($config->is_right_column_disabled())
+{
     $columns_disabled->set_disable_right_columns(true);
+}
 
 $url_controller_mappers = [
     // Ajax

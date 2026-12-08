@@ -3,16 +3,16 @@
  * @copyright   &copy; 2005-2026 PHPBoost
  * @license     https://www.gnu.org/licenses/gpl-3.0.html GNU/GPL-3.0
  * @author      Sebastien LARTIGUE <babsolune@phpboost.com>
- * @version     PHPBoost 6.1 - last update: 2024 06 12
+ * @version     PHPBoost 6.1 - last update: 2026 12 08
  * @since       PHPBoost 6.0 - 2024 06 12
 */
 
 class ScmDivisionsManagerController extends DefaultModuleController
 {
-	private $elements_number = 0;
-	private $ids = [];
+	private int $elements_number = 0;
+	private array $ids = [];
 
-	public function execute(HTTPRequestCustom $request)
+	public function execute(HTTPRequestCustom $request): SiteDisplayResponse
 	{
 		$this->check_authorizations();
 
@@ -23,7 +23,7 @@ class ScmDivisionsManagerController extends DefaultModuleController
 		return $this->generate_response();
 	}
 
-	private function build_table()
+	private function build_table(): int
 	{
 		$columns = [
 			new HTMLTableColumn($this->lang['common.name'], 'division_name'),
@@ -66,7 +66,7 @@ class ScmDivisionsManagerController extends DefaultModuleController
 		return $table->get_page_number();
 	}
 
-	private function execute_multiple_delete_if_needed(HTTPRequestCustom $request)
+	private function execute_multiple_delete_if_needed(HTTPRequestCustom $request): void
     {
         if ($request->get_string('delete-selected-elements', false))
         {
@@ -88,7 +88,7 @@ class ScmDivisionsManagerController extends DefaultModuleController
         }
     }
 
-	private function check_authorizations()
+	private function check_authorizations(): void
 	{
 		if (!ScmAuthorizationsService::check_authorizations()->manage_divisions())
 		{
@@ -97,7 +97,7 @@ class ScmDivisionsManagerController extends DefaultModuleController
 		}
 	}
 
-	private function generate_response($page = 1)
+	private function generate_response(int|string $page = 1): SiteDisplayResponse
 	{
 		$response = new SiteDisplayResponse($this->view);
 

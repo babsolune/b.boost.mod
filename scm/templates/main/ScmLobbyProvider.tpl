@@ -15,15 +15,15 @@
                         <header class="cell-header align-center"><h4 class="cell-name">{@scm.next.games}</h4></header>
                         # IF C_NEXT_ITEMS #
                             # START next_items #
-                                <div class="cell cell-game">
-                                    <div class="flex-between small cell-pad">
-                                        <div class="text-italic sm-width-pc-50 align-center">
-                                            <span class="text-strong"><a class="offload" href="{next_items.U_GAME_CATEGORY}">{next_items.GAME_CATEGORY}</a></span>
-                                            # IF next_items.C_IS_SUB #<a class="offload d-block smaller" href="{next_items.U_MASTER_EVENT}">{next_items.MASTER_EVENT}</a># ENDIF #
-                                        </div>
-                                        <div class="md-width-pc-50 controls">
-                                            <span>{@scm.day.short}{next_items.GAME_CLUSTER} : {next_items.GAME_DATE_DAY}/{next_items.GAME_DATE_MONTH}/{next_items.YEAR} {next_items.GAME_DATE_HOUR}:{next_items.GAME_DATE_MINUTE}</span>
+                                <div class="cell cell-pad">
+                                    <div class="flex-between bgc-sub cell-pad">
+                                        <div class="text-italic small sm-width-pc-50 controls">
+                                            # IF next_items.C_IS_SUB #<a class="offload small" href="{next_items.U_MASTER_EVENT}">{next_items.MASTER_EVENT}</a># ENDIF #
                                             <a class="offload" href="{next_items.U_EVENT}">{next_items.GAME_DIVISION}</a>
+                                        </div>
+                                        <a class="offload pinned link-color small nowrap" href="{next_items.U_GAME_CATEGORY}">{next_items.GAME_CATEGORY}</a>
+                                        <div class="sm-width-pc-50 align-right">
+                                            <span>{@scm.day.short}{next_items.GAME_CLUSTER} : {next_items.GAME_DATE_DAY}/{next_items.GAME_DATE_MONTH}/{next_items.YEAR} {next_items.GAME_DATE_HOUR}:{next_items.GAME_DATE_MINUTE}</span>
                                         </div>
                                     </div>
                                     # IF next_items.C_LATE #<div class="bgc notice smaller text-italic align-center">{@scm.game.late}</div># ENDIF #
@@ -70,18 +70,18 @@
                             # START prev_items #
                                 <div class="cell cell-pad">
                                     <div class="flex-between bgc-sub cell-pad">
-                                        <div class="text-italic md-width-pc-50 align-center">
-                                            <span class="text-strong">{prev_items.GAME_CATEGORY}</span>
-                                            # IF prev_items.C_IS_SUB #<a class="offload d-block smaller" href="{prev_items.U_MASTER_EVENT}">{prev_items.MASTER_EVENT}</a># ENDIF #
+                                        <div class="text-italic small sm-width-pc-50 controls">
+                                            # IF prev_items.C_IS_SUB #<a class="offload small" href="{prev_items.U_MASTER_EVENT}">{prev_items.MASTER_EVENT}</a># ENDIF #
+                                            <a class="offload" href="{prev_items.U_EVENT}">{prev_items.GAME_DIVISION}</a>
                                         </div>
-                                        <div class="smaller md-width-pc-50 align-center">
+                                        <a class="offload pinned link-color small nowrap" href="{prev_items.U_GAME_CATEGORY}">{prev_items.GAME_CATEGORY}</a>
+                                        <div class="sm-width-pc-50 align-right">
                                             <span>{@scm.day.short}{prev_items.GAME_CLUSTER} : {prev_items.GAME_DATE_DAY}/{prev_items.GAME_DATE_MONTH}/{prev_items.YEAR} {prev_items.GAME_DATE_HOUR}:{prev_items.GAME_DATE_MINUTE}</span>
-                                            <a class="offload d-block" href="{prev_items.U_EVENT}">{prev_items.GAME_DIVISION}</a>
                                         </div>
                                     </div>
                                     # IF prev_items.C_LATE #<div class="bgc notice smaller text-italic align-center" colspan="3">{@scm.game.late}</div># ENDIF #
                                     <div class="flex-between category-{prev_items.CATEGORY_ID} cell-pad# IF prev_items.C_EXEMPT # bgc notice# ENDIF #">
-                                        <div class="game-team home-team flex-team flex-right sm-width-pc-80 align-right# IF prev_items.C_HOME_EXEMPT # small text-italic# ENDIF #">
+                                        <div class="game-team home-team flex-team flex-right sm-width-pc-40 align-right# IF prev_items.C_HOME_EXEMPT # small text-italic# ENDIF #">
                                             <span>
                                                 # IF prev_items.C_HOME_EXEMPT #
                                                     {prev_items.HOME_TEAM}
@@ -96,11 +96,11 @@
                                             </span>
                                         </div>
                                         # IF prev_items.C_STATUS #
-                                            <div class="md-width-pc-20 small text-italic warning align-center">{prev_items.STATUS}</div>
+                                            <div class="sm-width-pc-20 small text-italic warning align-center">{prev_items.STATUS}</div>
                                         # ELSE #
-                                            <div class="md-width-pc-20 align-center"># IF prev_items.C_HAS_SCORE #{prev_items.HOME_SCORE} - {prev_items.AWAY_SCORE}# ENDIF #</div>
+                                            <div class="sm-width-pc-20 align-center"># IF prev_items.C_HAS_SCORE #{prev_items.HOME_SCORE} - {prev_items.AWAY_SCORE}# ENDIF #</div>
                                         # ENDIF #
-                                        <div class="md-width-pc-40 align-left# IF prev_items.C_AWAY_EXEMPT # small text-italic# ENDIF #">
+                                        <div class="sm-width-pc-40 align-left# IF prev_items.C_AWAY_EXEMPT # small text-italic# ENDIF #">
                                             <span>
                                                 # IF prev_items.C_AWAY_EXEMPT #
                                                     {prev_items.AWAY_TEAM}

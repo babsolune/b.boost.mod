@@ -9,15 +9,15 @@
 
 class ScmEventHomeService
 {
-	private static $db_querier;
-	protected static $module_id = 'scm';
+	private static DBQuerier $db_querier;
+	protected static string $module_id = 'scm';
 
-	public static function __static()
+	public static function __static(): void
 	{
 		self::$db_querier = PersistenceContext::get_querier();
 	}
 
-    public static function build_championship_home(int $event_id)
+    public static function build_championship_home(int $event_id): FileTemplate
     {
         $view = new FileTemplate('scm/event/ScmEventChampionshipController.tpl');
         $lang = LangLoader::get_all_langs('scm');
@@ -31,11 +31,13 @@ class ScmEventHomeService
             $real_slug = $club['club_sub'] ? ScmClubService::get_club($club['club_master'])->get_club_slug() : $club['club_slug'];
 
             if ($team['team_status'] != ScmParams::EXEMPT)
+            {
                 $view->assign_block_vars('clubs_list', [
                     'CLUB_LOGO' => Url::to_rel(ScmClubCache::load()->get_affiliate_club_shield($team['id_club'])),
                     'CLUB_SHORT_NAME' => $team['club_name'],
                     'U_CLUB' => ScmUrlBuilder::display_club((int)$real_id, (string)$real_slug)->rel()
                 ]);
+            }
         }
 
         $prev_day = ScmDayService::get_last_day($event_id);
@@ -73,15 +75,24 @@ class ScmEventHomeService
 
         foreach ($final_ranks as $i => $team_rank)
         {
-            if ($prom && $i < $prom) {
+            if ($prom && $i < $prom)
+            {
                 $rank_color = $prom_color;
-            } elseif ($playoff_prom && $i >= $prom && $i < ($prom + $playoff_prom)) {
+            }
+            elseif ($playoff_prom && $i >= $prom && $i < ($prom + $playoff_prom))
+            {
                 $rank_color = $playoff_prom_color;
-            } elseif ($playoff_releg && $i >= ($color_count - $releg - $playoff_releg) && $i < ($color_count - $releg)) {
+            }
+            elseif ($playoff_releg && $i >= ($color_count - $releg - $playoff_releg) && $i < ($color_count - $releg))
+            {
                 $rank_color = $playoff_releg_color;
-            } elseif ($releg && $i >= ($color_count - $releg)) {
+            }
+            elseif ($releg && $i >= ($color_count - $releg))
+            {
                 $rank_color = $releg_color;
-            } else {
+            }
+            else
+            {
                 $rank_color = 'rgba(0,0,0,0)';
             }
             $event_slug = ScmEventService::get_event_slug($event_id);
@@ -117,7 +128,7 @@ class ScmEventHomeService
         return $view;
     }
 
-    public static function build_tournament_home(int $event_id)
+    public static function build_tournament_home(int $event_id): FileTemplate
     {
         $view = new FileTemplate('scm/event/ScmEventTournamentController.tpl');
         $view->add_lang(LangLoader::get_all_langs('scm'));
@@ -152,10 +163,12 @@ class ScmEventHomeService
         }
 
         // Display games of the day
-        $results = self::$db_querier->select('SELECT games.*
+        $results = self::$db_querier->select('
+            SELECT games.*
             FROM ' . ScmSetup::$scm_game_table . ' games
             WHERE games.game_event_id = :id
-            ORDER BY games.game_date ASC, games.game_cluster ASC, games.game_order ASC', [
+            ORDER BY games.game_date ASC, games.game_cluster ASC, games.game_order ASC
+            ', [
                 'id' => $event_id
             ]
         );
@@ -179,10 +192,16 @@ class ScmEventHomeService
         foreach($results as $game)
         {
             if($game['game_type'] == 'G')
+            {
                 if ($c_hat_ranking)
+                {
                     $matchdays[$game['game_cluster']][Date::to_format($game['game_date'], Date::FORMAT_DAY_MONTH_YEAR_TEXT)][] = $game;
+                }
                 else
+                {
                     $matchdays[$game['game_round']][Date::to_format($game['game_date'], Date::FORMAT_DAY_MONTH_YEAR_TEXT)][] = $game;
+                }
+            }
         }
 
         foreach ($matchdays as $matchday => $dates)
@@ -206,9 +225,13 @@ class ScmEventHomeService
             }
         }
         if (ScmParamsService::get_params($event_id)->get_finals_type() == ScmParams::FINALS_RANKING)
+        {
             ksort($matchrounds);
+        }
         else
+        {
             krsort($matchrounds);
+        }
 
         array_values($matchdays);
         rsort($matchdays);
@@ -231,7 +254,7 @@ class ScmEventHomeService
         return $view;
     }
 
-    public static function build_cup_home(int $event_id)
+    public static function build_cup_home(int $event_id): FileTemplate
     {
         $view = new FileTemplate('scm/event/ScmEventCupController.tpl');
         $view->add_lang(LangLoader::get_all_langs('scm'));
@@ -262,10 +285,12 @@ class ScmEventHomeService
         }
 
         // Display games of the day
-        $results = self::$db_querier->select('SELECT games.*
+        $results = self::$db_querier->select('
+            SELECT games.*
             FROM ' . ScmSetup::$scm_game_table . ' games
             WHERE games.game_event_id = :id
-            ORDER BY games.game_date ASC, games.game_cluster ASC, games.game_order ASC', [
+            ORDER BY games.game_date ASC, games.game_cluster ASC, games.game_order ASC
+            ', [
                 'id' => $event_id
             ]
         );
@@ -286,10 +311,16 @@ class ScmEventHomeService
         foreach($results as $game)
         {
             if($game['game_type'] == 'G')
+            {
                 if ($c_hat_ranking)
+                {
                     $matchdays[$game['game_cluster']][Date::to_format($game['game_date'], Date::FORMAT_DAY_MONTH_YEAR_TEXT)][] = $game;
+                }
                 else
+                {
                     $matchdays[$game['game_round']][Date::to_format($game['game_date'], Date::FORMAT_DAY_MONTH_YEAR_TEXT)][] = $game;
+                }
+            }
         }
 
         foreach ($matchdays as $matchday => $dates)
@@ -327,9 +358,13 @@ class ScmEventHomeService
             }
         }
         if (ScmParamsService::get_params($event_id)->get_finals_type() == ScmParams::FINALS_RANKING)
+        {
             ksort($matchrounds);
+        }
         else
+        {
             krsort($matchrounds);
+        }
 
         array_values($matchdays);
         rsort($matchdays);
@@ -350,7 +385,7 @@ class ScmEventHomeService
         return $view;
     }
 
-    public static function build_practice_home(int $event_id)
+    public static function build_practice_home(int $event_id): FileTemplate
     {
         $view = new FileTemplate('scm/event/ScmEventPracticeController.tpl');
         $games = ScmGameService::get_games($event_id);

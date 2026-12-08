@@ -3,21 +3,21 @@
  * @copyright   &copy; 2005-2026 PHPBoost
  * @license     https://www.gnu.org/licenses/gpl-3.0.html GNU/GPL-3.0
  * @author      Sebastien LARTIGUE <babsolune@phpboost.com>
- * @version     PHPBoost 6.1 - last update: 2024 06 12
+ * @version     PHPBoost 6.1 - last update: 2026 12 08
  * @since       PHPBoost 6.0 - 2024 06 12
 */
 
 class ScmSeasonsController extends DefaultModuleController
 {
-    private $seasons;
-    private $events;
+    private ScmSeasonCache $seasons;
+    private ScmEventCache $events;
 
-    protected function get_template_to_use()
+    protected function get_template_to_use(): FileTemplate
     {
         return new FileTemplate('scm/main/ScmSeasonsController.tpl');
     }
 
-    public function execute(HTTPRequestCustom $request)
+    public function execute(HTTPRequestCustom $request): SiteDisplayResponse
     {
         $this->init();
 
@@ -34,7 +34,7 @@ class ScmSeasonsController extends DefaultModuleController
         $this->events = ScmEventCache::load();
     }
 
-    private function build_view()
+    private function build_view(): void
     {
         $season_id = $event_list = 0;
 
@@ -58,7 +58,7 @@ class ScmSeasonsController extends DefaultModuleController
                     [
                         'EVENT_ID' => $item->get_id(),
                         'U_EVENT' => ScmUrlBuilder::event_home($item->get_id(), $item->get_event_slug())->rel(),
-                        'EVENT_NAME' => $division['division_name'],
+                        'EVENT_NAME' => $division->get_division_name(),
                     ]
                 ));
             }
@@ -94,9 +94,12 @@ class ScmSeasonsController extends DefaultModuleController
             $byYear[$season['first_year']]['cal1'] = $byYear[$season['first_year']]['cal1'] ?? null;
             $byYear[$season['first_year']]['cal0'] = $byYear[$season['first_year']]['cal0'] ?? null;
 
-            if ((int)$season['calendar_year'] === 1) {
+            if ((int)$season['calendar_year'] === 1)
+            {
                 $byYear[$season['first_year']]['cal1'] = $season;
-            } else {
+            }
+            else
+            {
                 $byYear[$season['first_year']]['cal0'] = $season;
             }
         }
@@ -104,7 +107,8 @@ class ScmSeasonsController extends DefaultModuleController
         // 2. Determine, for each displayable first_year, which season provides the title
         $displaySeason = []; // first_year => season (array)
         foreach ($byYear as $firstYear => $data) {
-            if ($data['cal1'] === null) {
+            if ($data['cal1'] === null)
+            {
                 // no calendar_year=1 -> this group is not displayed
                 continue;
             }
@@ -113,26 +117,31 @@ class ScmSeasonsController extends DefaultModuleController
 
         // 3. season_id -> first_year (to find the group from an event)
         $yearBySeasonId = [];
-        foreach ($seasons as $season) {
+        foreach ($seasons as $season)
+        {
             $yearBySeasonId[$season['id_season']] = $season['first_year'];
         }
 
         // 4. Group the events
         $result = [];
-        foreach ($events as $event) {
+        foreach ($events as $event)
+        {
             $seasonId = $event['season_id'];
 
-            if (!isset($yearBySeasonId[$seasonId])) {
+            if (!isset($yearBySeasonId[$seasonId]))
+            {
                 continue; // unknown season_id, skip
             }
 
             $firstYear = $yearBySeasonId[$seasonId];
 
-            if (!isset($displaySeason[$firstYear])) {
+            if (!isset($displaySeason[$firstYear]))
+            {
                 continue; // not a displayable group (no calendar_year=1)
             }
 
-            if (!isset($result[$firstYear])) {
+            if (!isset($result[$firstYear]))
+            {
                 $result[$firstYear] = [
                     'name'   => $displaySeason[$firstYear]['season_name'],
                     'events' => [],
@@ -148,7 +157,7 @@ class ScmSeasonsController extends DefaultModuleController
         return $result;
     }
 
-    private function check_authorizations()
+    private function check_authorizations(): void
     {
         if (!ScmAuthorizationsService::check_authorizations()->read())
         {
@@ -157,7 +166,7 @@ class ScmSeasonsController extends DefaultModuleController
         }
     }
 
-    private function generate_response()
+    private function generate_response(): SiteDisplayResponse
     {
         $response = new SiteDisplayResponse($this->view);
 

@@ -3,24 +3,20 @@
  * @copyright   &copy; 2005-2021 PHPBoost
  * @license     https://www.gnu.org/licenses/gpl-3.0.html GNU/GPL-3.0
  * @author      Sebastien LARTIGUE <babsolune@phpboost.com>
- * @version     PHPBoost 6.1 - last update: 2021 08 22
- * @since       PHPBoost 5.0 - 2017 06 21
+ * @version     PHPBoost 6.1 - last update: 2026 12 08
+ * @since       PHPBoost 6.0- 2024 06 12
 */
 
 class ScmFormFieldDistrictSelect extends AbstractFormField
 {
-    private $club;
-	private $require = true;
+    private ScmClub $club;
 
-	public function __construct($id, $label, array $value = [], array $field_options = [], array $constraints = [])
+	public function __construct(string $id, string $label, array $value = [], array $field_options = [], array $constraints = [])
 	{
 		parent::__construct($id, $label, $value, $field_options, $constraints);
 	}
 
-    /**
-     * @return string The html code for the select.
-     */
-    public function display()
+    public function display(): Template
     {
         $template = $this->get_template_to_use();
         $view = new FileTemplate('scm/fields/ScmFormFieldDistrictSelect.tpl');
@@ -81,7 +77,7 @@ class ScmFormFieldDistrictSelect extends AbstractFormField
         return $template;
     }
 
-    private function get_countries_list()
+    private function get_countries_list(): array
     {
         $options = [];
         $leagues_dir = ModulesManager::get_module_path('scm/data/leagues/');
@@ -91,10 +87,12 @@ class ScmFormFieldDistrictSelect extends AbstractFormField
             $dataA = json_decode(file_get_contents($fileA), true);
             $dataB = json_decode(file_get_contents($fileB), true);
 
-            if (basename($fileA) === 'other.json') {
+            if (basename($fileA) === 'other.json')
+            {
                 return -1;
             }
-            if (basename($fileB) === 'other.json') {
+            if (basename($fileB) === 'other.json')
+            {
                 return 1;
             }
             $codeA = LangLoader::get_message($dataA['country']['code'], 'countries');
@@ -102,16 +100,20 @@ class ScmFormFieldDistrictSelect extends AbstractFormField
             return strcmp($codeA, $codeB);
         });
 
-        foreach ($json_files as $file) {
-            if ($this->get_club()->get_id_club() === null) {
+        foreach ($json_files as $file)
+        {
+            if ($this->get_club()->get_id_club() === null)
+            {
                 $data_file = '../' . $file;
             }
-            else {
+            else
+            {
                 $data_file = '../../' . $file;
             }
             $json = file_get_contents($file);
             $data = json_decode($json, true);
-            if (isset($data['country']['code'])) {
+            if (isset($data['country']['code']))
+            {
                 $options[] =
                     [
                         'code' => $data['country']['code'],
@@ -122,7 +124,7 @@ class ScmFormFieldDistrictSelect extends AbstractFormField
         return $options;
     }
 
-	public function retrieve_value()
+	public function retrieve_value(): void
 	{
 		$request = AppContext::get_request();
 		$values = [];
@@ -135,12 +137,14 @@ class ScmFormFieldDistrictSelect extends AbstractFormField
             $field_file = $request->get_poststring($field_file_id);
 
             if (!empty($request->get_poststring($field_country_id)))
+            {
                 $values[] = [
                     'code' => $request->get_poststring($field_country_id),
                     'lref' => $request->get_poststring($field_league_id),
                     'dref' => $request->get_poststring($field_district_id),
                     'file' => $field_file,
                 ];
+            }
         }
 		$this->set_value($values);
 	}
@@ -152,9 +156,12 @@ class ScmFormFieldDistrictSelect extends AbstractFormField
 			$id = AppContext::get_request()->get_getint('club_id', 0);
 			if (!empty($id))
 			{
-				try {
+				try
+                {
 					$this->club = ScmClubService::get_club($id);
-				} catch (RowNotFoundException $e) {
+				}
+                catch (RowNotFoundException $e)
+                {
 					$error_controller = PHPBoostErrors::unexisting_page();
 					DispatchManager::redirect($error_controller);
 				}
@@ -167,7 +174,7 @@ class ScmFormFieldDistrictSelect extends AbstractFormField
 		return $this->club;
 	}
 
-    public function validate()
+    public function validate(): bool
     {
         try
 		{
@@ -180,7 +187,7 @@ class ScmFormFieldDistrictSelect extends AbstractFormField
 		}
     }
 
-	protected function compute_options(array &$field_options)
+	protected function compute_options(array &$field_options): void
 	{
 		foreach($field_options as $attribute => $value)
 		{
@@ -188,7 +195,7 @@ class ScmFormFieldDistrictSelect extends AbstractFormField
 			switch ($attribute)
 			{
 				case 'require':
-					$this->require = $value;
+                    $this->required = $value;
 					unset($field_options['require']);
 					break;
             }
@@ -196,12 +203,12 @@ class ScmFormFieldDistrictSelect extends AbstractFormField
 		parent::compute_options($field_options);
     }
 
-    protected function get_default_template()
+    protected function get_default_template(): FileTemplate
     {
         return new FileTemplate('framework/builder/form/FormField.tpl');
     }
 
-    protected function get_js_specialization_code()
+    protected function get_js_specialization_code(): string
     {
         return ($this->is_required() ? '
         jQuery("#'. $this->get_html_id() .'_field").change(function() {

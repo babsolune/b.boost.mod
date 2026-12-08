@@ -3,22 +3,22 @@
  * @copyright   &copy; 2005-2026 PHPBoost
  * @license     https://www.gnu.org/licenses/gpl-3.0.html GNU/GPL-3.0
  * @author      Sebastien LARTIGUE <babsolune@phpboost.com>
- * @version     PHPBoost 6.1 - last update: 2024 08 10
+ * @version     PHPBoost 6.1 - last update: 2026 12 08
  * @since       PHPBoost 6.0 - 2024 06 12
 */
 
 class ScmParamsFormController extends DefaultModuleController
 {
-	private $params;
-	private $is_new_params;
-	private $event;
-	private $division;
-	private $is_championship;
-	private $is_cup;
-	private $is_tournament;
-	private $is_practice;
+	private ScmParams $params;
+	private bool $is_new_params;
+	private ScmEvent $event;
+	private ScmDivision $division;
+	private bool $is_championship;
+	private bool $is_cup;
+	private bool $is_tournament;
+	private bool $is_practice;
 
-	public function execute(HTTPRequestCustom $request)
+	public function execute(HTTPRequestCustom $request): SiteDisplayResponse
 	{
 		$this->init();
 		$this->check_authorizations();
@@ -28,12 +28,14 @@ class ScmParamsFormController extends DefaultModuleController
 		if ($this->submit_button->has_been_submited() && $this->form->validate())
 		{
 			$this->save();
-            if ($this->is_tournament) {
+            if ($this->is_tournament)
+            {
                 $this->form->get_field_by_id('hat_days')->set_hidden(!$this->get_params()->get_hat_ranking());
                 $this->form->get_field_by_id('brackets_number')->set_hidden(!$this->get_params()->get_looser_bracket());
                 $this->form->get_field_by_id('rounds_number')->set_hidden($this->get_params()->get_finals_type() == ScmParams::FINALS_RANKING);
             }
-            if (!$this->is_championship && !$this->is_practice) {
+            if (!$this->is_championship && !$this->is_practice)
+            {
                 $this->form->get_field_by_id('third_place')->set_hidden($this->get_params()->get_looser_bracket());
             }
             $event_name = $this->get_event()->get_event_name();
@@ -49,7 +51,7 @@ class ScmParamsFormController extends DefaultModuleController
 		return $this->generate_response($this->view);
 	}
 
-	private function init()
+	private function init(): void
 	{
 		$this->division = ScmDivisionCache::load()->get_division($this->get_event()->get_division_id());
 		$this->is_championship = $this->get_event()->get_event_type() == ScmEvent::CHAMPIONSHIP;
@@ -58,7 +60,7 @@ class ScmParamsFormController extends DefaultModuleController
 		$this->is_practice = $this->get_event()->get_event_type() == ScmEvent::PRACTICE;
 	}
 
-	private function build_form()
+	private function build_form(): void
 	{
 		$form = new HTMLForm(self::class);
         $form->set_css_class('params-form cell-flex cell-columns-2 floating-submit');
@@ -85,10 +87,13 @@ class ScmParamsFormController extends DefaultModuleController
                     'class' => $warning_class,
                     'description' => $this->lang['scm.hat.ranking.clue'],
                     'events' => ['click' => '
-                        if (HTMLForms.getField("hat_ranking").getValue()) {
+                        if (HTMLForms.getField("hat_ranking").getValue())
+                        {
                             HTMLForms.getField("hat_days").enable();
                             HTMLForms.getField("fill_games").disable();
-                        } else {
+                        }
+                        else
+                        {
                             HTMLForms.getField("hat_days").disable();
                             HTMLForms.getField("fill_games").enable();
                         }
@@ -114,10 +119,13 @@ class ScmParamsFormController extends DefaultModuleController
                     'class' => $warning_class,
                     'description' => $this->lang['scm.looser.brackets.clue'],
                     'events' => ['click' => '
-                        if (HTMLForms.getField("looser_bracket").getValue()) {
+                        if (HTMLForms.getField("looser_bracket").getValue())
+                        {
                             HTMLForms.getField("third_place").disable();
                             HTMLForms.getField("brackets_number").enable();
-                        } else {
+                        }
+                        else
+                        {
                             HTMLForms.getField("third_place").enable();
                             HTMLForms.getField("brackets_number").disable();
                         }
@@ -138,23 +146,30 @@ class ScmParamsFormController extends DefaultModuleController
 			$bracket_fieldset = new FormFieldsetHTML('bracket', $this->lang['scm.params.bracket']);
             $form->add_fieldset($bracket_fieldset);
 
-            if ($this->is_tournament) {
+            if ($this->is_tournament)
+            {
                 $final_type_options = [
                     new FormFieldSelectChoiceOption($this->lang['scm.finals.round'], ScmParams::FINALS_ROUND),
                     new FormFieldSelectChoiceOption($this->lang['scm.finals.ranking'], ScmParams::FINALS_RANKING)
                 ];
             }
             else
+            {
                 $final_type_options = [new FormFieldSelectChoiceOption($this->lang['scm.finals.round'], ScmParams::FINALS_ROUND)];
-                $bracket_fieldset->add_field(new FormFieldSimpleSelectChoice('finals_type', $this->lang['scm.finals.type'], $this->get_params()->get_finals_type(),
+            }
+
+            $bracket_fieldset->add_field(new FormFieldSimpleSelectChoice('finals_type', $this->lang['scm.finals.type'], $this->get_params()->get_finals_type(),
                 $final_type_options,
                 [
                     'class' => $warning_class,
                     'events' => ['click' => '
-                        if (HTMLForms.getField("finals_type").getValue() == "' . ScmParams::FINALS_ROUND . '") {
+                        if (HTMLForms.getField("finals_type").getValue() == "' . ScmParams::FINALS_ROUND . '")
+                        {
                             HTMLForms.getField("rounds_number").enable();
                             HTMLForms.getField("has_overtime").enable();
-                        } else {
+                        }
+                        else
+                        {
                             HTMLForms.getField("rounds_number").disable();
                             HTMLForms.getField("has_overtime").disable();
                         }
@@ -174,9 +189,12 @@ class ScmParamsFormController extends DefaultModuleController
 				[
                     'hidden' => $this->get_params()->get_finals_type() == ScmParams::FINALS_RANKING,
                     'events' => ['click' => '
-                        if (HTMLForms.getField("has_overtime").getValue()) {
+                        if (HTMLForms.getField("has_overtime").getValue())
+                        {
                             HTMLForms.getField("overtime_duration").enable();
-                        } else {
+                        }
+                        else
+                        {
                             HTMLForms.getField("overtime_duration").disable();
                         }
                     ']
@@ -306,19 +324,29 @@ class ScmParamsFormController extends DefaultModuleController
             $params->set_fill_games($this->form->get_value('fill_games'));
             $params->set_looser_bracket($this->form->get_value('looser_bracket'));
             if ($this->form->get_value('looser_bracket'))
+            {
                 $params->set_brackets_number($this->form->get_value('brackets_number'));
-            else 
+            }
+            else
+            {
                 $params->set_brackets_number(0);
+            }
         }
         if ($this->is_cup || $this->is_tournament)
         {
             if ($this->form->get_value('looser_bracket'))
+            {
                 $params->set_third_place(0);
+            }
             else
+            {
                 $params->set_third_place($this->form->get_value('third_place'));
+            }
             $params->set_finals_type($this->form->get_value('finals_type')->get_raw_value());
             if ($params->get_finals_type() == ScmParams::FINALS_ROUND)
+            {
                 $params->set_rounds_number($this->form->get_value('rounds_number'));
+            }
             $params->set_draw_games($this->form->get_value('draw_games'));
             $params->set_has_overtime($this->form->get_value('has_overtime'));
             $params->set_overtime_duration($this->form->get_value('overtime_duration'));
@@ -364,12 +392,14 @@ class ScmParamsFormController extends DefaultModuleController
 		ScmParamsService::update_params($params);
 
         if ($this->is_championship || $this->is_tournament)
+        {
             ScmRankingService::init_rankings($this->event_id());
+        }
 
 		ScmEventService::clear_cache();
 	}
 
-	private function ranking_criterion_list()
+	private function ranking_criterion_list(): array
 	{
 		$options = [];
 
@@ -391,7 +421,7 @@ class ScmParamsFormController extends DefaultModuleController
 		return $options;
 	}
 
-	private function fav_teams_list()
+	private function fav_teams_list(): array
 	{
 		$options = [];
 
@@ -404,14 +434,17 @@ class ScmParamsFormController extends DefaultModuleController
 		return $options;
 	}
 
-	private function get_params()
+	private function get_params(): ScmParams
 	{
         $id = AppContext::get_request()->get_getint('event_id', 0);
         if (!empty($id))
         {
-            try {
+            try
+            {
                 $this->params = ScmParamsService::get_params($id);
-            } catch (RowNotFoundException $e) {
+            }
+            catch (RowNotFoundException $e)
+            {
                 $error_controller = PHPBoostErrors::unexisting_page();
                 DispatchManager::redirect($error_controller);
             }
@@ -419,24 +452,27 @@ class ScmParamsFormController extends DefaultModuleController
 		return $this->params;
 	}
 
-	private function get_event()
+	private function get_event(): ScmEvent
 	{
         $id = AppContext::get_request()->get_getint('event_id', 0);
-        try {
+        try
+        {
             $this->event = ScmEventService::get_event($id);
-        } catch (RowNotFoundException $e) {
+        }
+        catch (RowNotFoundException $e)
+        {
             $error_controller = PHPBoostErrors::unexisting_page();
             DispatchManager::redirect($error_controller);
         }
 		return $this->event;
 	}
 
-    private function event_id()
+    private function event_id(): int
     {
         return $this->get_event()->get_id();
     }
 
-	private function check_authorizations()
+	private function check_authorizations(): void
 	{
 		if (!$this->get_event()->is_authorized_to_manage_events())
         {
@@ -451,7 +487,7 @@ class ScmParamsFormController extends DefaultModuleController
 		}
 	}
 
-	protected function get_template_string_content()
+	protected function get_template_string_content(): string
 	{
 		return '
             # INCLUDE MESSAGE_HELPER #
@@ -461,7 +497,7 @@ class ScmParamsFormController extends DefaultModuleController
         ';
 	}
 
-	private function generate_response(View $view)
+	private function generate_response(View $view): SiteDisplayResponse
 	{
 		$event = $this->get_event();
 		$category = $event->get_category();
@@ -473,7 +509,9 @@ class ScmParamsFormController extends DefaultModuleController
 		$graphical_environment = $response->get_graphical_environment();
 
 		if (!AppContext::get_session()->location_id_already_exists($location_id))
+        {
 			$graphical_environment->set_location_id($location_id);
+        }
 
 		$graphical_environment = $response->get_graphical_environment();
 		$graphical_environment->set_page_title($this->lang['scm.params.management'], $event->get_event_name() . ($category->get_id() != Category::ROOT_CATEGORY ? ' - ' . $category->get_name() : '') . ' - ' . $this->lang['scm.module.title'] . ' - ' . GeneralConfig::load()->get_site_name());
@@ -486,13 +524,16 @@ class ScmParamsFormController extends DefaultModuleController
 		foreach ($categories as $id => $category)
 		{
 			if ($category->get_id() != Category::ROOT_CATEGORY)
+            {
 				$breadcrumb->add($category->get_name(), ScmUrlBuilder::display_category($category->get_id(), $category->get_rewrited_name()));
+            }
 		}
         if ($event->get_is_sub())
+        {
             $breadcrumb->add(ScmEventService::get_master_name($event->get_id()), ScmEventService::get_master_url($event->get_id()));
+        }
 		$breadcrumb->add($event->get_is_sub() ? ScmDivisionService::get_division($event->get_division_id())->get_division_name() : $event->get_event_name(), ScmUrlBuilder::event_home($event->get_id(), $event->get_event_slug()));
 		$breadcrumb->add($this->lang['scm.params.management'], ScmUrlBuilder::edit_params($params->get_params_event_id(), $event->get_event_slug()));
-
 
 		return $response;
 	}

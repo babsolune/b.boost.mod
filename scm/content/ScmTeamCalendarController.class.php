@@ -3,23 +3,23 @@
  * @copyright   &copy; 2005-2026 PHPBoost
  * @license     https://www.gnu.org/licenses/gpl-3.0.html GNU/GPL-3.0
  * @author      Sebastien LARTIGUE <babsolune@phpboost.com>
- * @version     PHPBoost 6.1 - last update: 2024 06 12
+ * @version     PHPBoost 6.1 - last update: 2026 12 08
  * @since       PHPBoost 6.0 - 2024 06 12
 */
 
 class ScmTeamCalendarController extends DefaultModuleController
 {
-    private $event;
-    private $team_id;
-    private $team_name;
-    private $params;
+    private ?ScmEvent $event = null;
+    private int $team_id;
+    private string $team_name;
+    private ScmParams $params;
 
-	protected function get_template_to_use()
+	protected function get_template_to_use(): FileTemplate
 	{
 		return new FileTemplate('scm/content/ScmTeamCalendarController.tpl');
 	}
 
-	public function execute(HTTPRequestCustom $request)
+	public function execute(HTTPRequestCustom $request): SiteDisplayResponse
 	{
         $this->init($request);
 
@@ -37,7 +37,7 @@ class ScmTeamCalendarController extends DefaultModuleController
 		return $this->generate_response();
 	}
 
-    private function init(HTTPRequestCustom $request)
+    private function init(HTTPRequestCustom $request): void
     {
         $this->team_id = $request->get_getint('team_id', 0);
         $team_club_id = ScmTeamService::get_team($this->team_id)->get_team_club_id();
@@ -45,7 +45,7 @@ class ScmTeamCalendarController extends DefaultModuleController
         $this->params = ScmParamsService::get_params($this->event_id());
     }
 
-	private function build_view()
+	private function build_view(): void
 	{
         $games = ScmGameService::get_team_games($this->event_id(), $this->team_id);
         usort($games, function ($a, $b) {
@@ -59,35 +59,44 @@ class ScmTeamCalendarController extends DefaultModuleController
 
             $score_status = $item->get_game_home_pen() ? (int)$item->get_game_home_pen() - (int)$item->get_game_away_pen() : (int)$item->get_game_home_score() - (int)$item->get_game_away_score();
             $team_status = '';
-            if ($score_status > 0 && $this->team_id == $item->get_game_home_id()) {
+            if ($score_status > 0 && $this->team_id == $item->get_game_home_id()) 
+            {
                 $team_status = "check success";
             }
-            elseif ($score_status < 0 && $this->team_id == $item->get_game_home_id()) {
+            elseif ($score_status < 0 && $this->team_id == $item->get_game_home_id()) 
+            {
                 $team_status = "xmark error";
             }
-            elseif ($score_status > 0 && $this->team_id == $item->get_game_away_id()) {
+            elseif ($score_status > 0 && $this->team_id == $item->get_game_away_id()) 
+            {
                 $team_status = "xmark error";
             }
-            elseif ($score_status < 0 && $this->team_id == $item->get_game_away_id()) {
+            elseif ($score_status < 0 && $this->team_id == $item->get_game_away_id()) 
+            {
                 $team_status = "check success";
             }
-            elseif ($item->get_game_home_score() != '' && (int)$item->get_game_away_score() != '' && $score_status === 0) {
+            elseif ($item->get_game_home_score() != '' && (int)$item->get_game_away_score() != '' && $score_status === 0) 
+            {
                 $team_status = "minus moderator";
             }
 
             $round_name = '';
             if ($item->get_game_type() == 'G') {
-                if (ScmParamsService::get_params($item->get_game_event_id())->get_hat_ranking()) {
+                if (ScmParamsService::get_params($item->get_game_event_id())->get_hat_ranking())
+                {
                     $round_name = $item->get_game_cluster();
                 }
-                else {
+                else
+                {
                     $round_name = $item->get_game_round();
                 }
             }
-            elseif ($item->get_game_type() == 'B') {
+            elseif ($item->get_game_type() == 'B')
+            {
                 $this->lang['scm.short.round.' . $item->get_game_cluster() . ''];
             }
-            else {
+            else
+            {
                 $item->get_game_cluster();
             }
             $this->view->assign_block_vars('games', array_merge($item->get_template_vars(),[
@@ -110,7 +119,7 @@ class ScmTeamCalendarController extends DefaultModuleController
         ]);
 	}
 
-    public function build_donut()
+    public function build_donut(): void
     {
         $games = ScmGameService::get_team_games($this->event_id(), $this->team_id);
         $win = $draw = $loss = 0;
@@ -122,15 +131,25 @@ class ScmTeamCalendarController extends DefaultModuleController
             $score_status = (int)$item->get_game_home_score() - (int)$item->get_game_away_score();
 
             if ($score_status > 0 && $this->team_id == $item->get_game_home_id())
+            {
                 $win += 1;
+            }
             elseif ($score_status < 0 && $this->team_id == $item->get_game_home_id())
+            {
                 $loss += 1;
+            }
             elseif ($score_status > 0 && $this->team_id == $item->get_game_away_id())
+            {
                 $loss += 1;
+            }
             elseif ($score_status < 0 && $this->team_id == $item->get_game_away_id())
+            {
                 $win += 1;
+            }
             elseif ($item->get_game_home_score() != '' && (int)$item->get_game_away_score() != '' && $score_status === 0)
+            {
                 $draw += 1;
+            }
         }
 
         $this->view->assign_block_vars('charts', array_merge($item->get_template_vars(),[
@@ -140,7 +159,7 @@ class ScmTeamCalendarController extends DefaultModuleController
         ]));
     }
 
-    private function build_ranking()
+    private function build_ranking(): void
     {
         // x coord
         $teams_number = ScmTeamService::get_teams_number($this->event_id());
@@ -159,8 +178,10 @@ class ScmTeamCalendarController extends DefaultModuleController
             $days[$cluster] = $cluster;
             foreach ($teams as $team)
             {
-                if ($this->team_id == $team['team_id'])
+                if ($this->team_id == $team['team_id'] && $team['played'])
+                {
                     $ranks[$cluster] = $team['rank'];
+                }
             }
         }
 
@@ -170,74 +191,80 @@ class ScmTeamCalendarController extends DefaultModuleController
         {
             $this->view->assign_block_vars('ranks', [
                 'DAY' => $i,
-                'C_HAS_RANK' => isset($days[$i]),
-                'RANK' => isset($days[$i]) ? $ranks[$i] : ''
+                'C_HAS_RANK' => isset($ranks[$i]),
+                'RANK' => isset($ranks[$i]) ? $ranks[$i] : ''
             ]);
         }
     }
 
-	private function get_event()
+	private function get_event(): ScmEvent
 	{
 		if ($this->event === null)
 		{
 			$id = AppContext::get_request()->get_getint('event_id', 0);
 			if (!empty($id))
 			{
-				try {
+				try
+                {
 					$this->event = ScmEventService::get_event($id);
-				} catch (RowNotFoundException $e) {
+				}
+                catch (RowNotFoundException $e)
+                {
 					$error_controller = PHPBoostErrors::unexisting_page();
 					DispatchManager::redirect($error_controller);
 				}
 			}
 			else
+            {
 				$this->event = new ScmEvent();
+            }
 		}
 		return $this->event;
 	}
 
-    private function event_id()
+    private function event_id(): int
     {
         return $this->get_event()->get_id();
     }
 
-	private function check_authorizations()
+	private function check_authorizations(): void
 	{
 		$event = $this->get_event();
 
 		$current_user = AppContext::get_current_user();
 		$not_authorized = !ScmAuthorizationsService::check_authorizations($event->get_id_category())->moderation() && !ScmAuthorizationsService::check_authorizations($event->get_id_category())->write() && !ScmAuthorizationsService::check_authorizations($event->get_id_category())->read();
 
-		switch ($event->get_publishing_state()) {
+		switch ($event->get_publishing_state())
+        {
 			case ScmEvent::PUBLISHED:
 				if (!ScmAuthorizationsService::check_authorizations($event->get_id_category())->read())
 				{
 					$error_controller = PHPBoostErrors::user_not_authorized();
 					DispatchManager::redirect($error_controller);
 				}
-			break;
+                break;
 			case ScmEvent::NOT_PUBLISHED:
 				if ($not_authorized || ($current_user->get_id() == User::VISITOR_LEVEL))
 				{
 					$error_controller = PHPBoostErrors::user_not_authorized();
 					DispatchManager::redirect($error_controller);
 				}
-			break;
+                break;
 			case ScmEvent::DEFERRED_PUBLICATION:
 				if (!$event->is_published() && ($not_authorized || ($current_user->get_id() == User::VISITOR_LEVEL)))
 				{
 					$error_controller = PHPBoostErrors::user_not_authorized();
 					DispatchManager::redirect($error_controller);
 				}
-			break;
+                break;
 			default:
 				$error_controller = PHPBoostErrors::unexisting_page();
 				DispatchManager::redirect($error_controller);
-			break;
+                break;
 		}
 	}
 
-	private function generate_response()
+	private function generate_response(): SiteDisplayResponse
 	{
 		$event = $this->get_event();
 		$category = $event->get_category();
@@ -258,10 +285,14 @@ class ScmTeamCalendarController extends DefaultModuleController
 		foreach ($categories as $id => $category)
 		{
 			if ($category->get_id() != Category::ROOT_CATEGORY)
+            {
 				$breadcrumb->add($category->get_name(), ScmUrlBuilder::display_category($category->get_id(), $category->get_rewrited_name()));
+            }
 		}
         if ($event->get_is_sub())
+        {
             $breadcrumb->add(ScmEventService::get_master_name($event->get_id()), ScmEventService::get_master_url($event->get_id()));
+        }
 		$breadcrumb->add($event->get_is_sub() ? ScmDivisionService::get_division($event->get_division_id())->get_division_name() : $event->get_event_name(), ScmUrlBuilder::event_home($event->get_id(), $event->get_event_slug()));
 		$breadcrumb->add($this->team_name, ScmUrlBuilder::display_team_calendar($event->get_id(), $event->get_event_slug(), $this->team_id));
 

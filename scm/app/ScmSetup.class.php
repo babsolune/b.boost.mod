@@ -3,24 +3,24 @@
  * @copyright   &copy; 2005-2026 PHPBoost
  * @license     https://www.gnu.org/licenses/gpl-3.0.html GNU/GPL-3.0
  * @author      Sebastien LARTIGUE <babsolune@phpboost.com>
- * @version     PHPBoost 6.1 - last update: 2024 06 12
+ * @version     PHPBoost 6.1 - last update: 2026 12 08
  * @since       PHPBoost 6.0 - 2024 06 12
 */
 
 class ScmSetup extends DefaultModuleSetup
 {
-	public static $scm_cats_table;
-	public static $scm_event_table;
-	public static $scm_club_table;
-	public static $scm_day_table;
-	public static $scm_division_table;
-	public static $scm_game_table;
-	public static $scm_params_table;
-	public static $scm_ranking_table;
-	public static $scm_season_table;
-	public static $scm_team_table;
+	public static string $scm_cats_table;
+	public static string $scm_event_table;
+	public static string $scm_club_table;
+	public static string $scm_day_table;
+	public static string $scm_division_table;
+	public static string $scm_game_table;
+	public static string $scm_params_table;
+	public static string $scm_ranking_table;
+	public static string $scm_season_table;
+	public static string $scm_team_table;
 
-	public static function __static()
+	public static function __static(): void
 	{
 		self::$scm_cats_table     = PREFIX . 'scm_cats';
 		self::$scm_event_table    = PREFIX . 'scm';
@@ -34,14 +34,14 @@ class ScmSetup extends DefaultModuleSetup
 		self::$scm_team_table     = PREFIX . 'scm_team';
 	}
 
-	public function install()
+	public function install(): void
 	{
 		$this->drop_tables();
 		$this->create_tables();
 		// $this->insert_data();
 	}
 
-	public function uninstall()
+	public function uninstall(): void
 	{
 		$this->drop_tables();
 		ConfigManager::delete('scm', 'config');
@@ -49,7 +49,7 @@ class ScmSetup extends DefaultModuleSetup
 		KeywordsService::get_keywords_manager()->delete_module_relations();
 	}
 
-	private function drop_tables()
+	private function drop_tables(): void
 	{
 		PersistenceContext::get_dbms_utils()->drop([
 			self::$scm_cats_table,
@@ -65,7 +65,7 @@ class ScmSetup extends DefaultModuleSetup
 		]);
 	}
 
-	private function create_tables()
+	private function create_tables(): void
 	{
 		$this->create_scm_cats_table();
 		$this->create_scm_event_table();
@@ -79,12 +79,12 @@ class ScmSetup extends DefaultModuleSetup
 		$this->create_scm_team_table();
 	}
 
-	private function create_scm_cats_table()
+	private function create_scm_cats_table(): void
 	{
 		RichCategory::create_categories_table(self::$scm_cats_table);
 	}
 
-	private function create_scm_event_table()
+	private function create_scm_event_table(): void
 	{
 		$fields = [
 			'id'              => ['type' => 'integer', 'length' => 11, 'autoincrement' => true, 'notnull' => 1],
@@ -122,7 +122,7 @@ class ScmSetup extends DefaultModuleSetup
 		PersistenceContext::get_dbms_utils()->create_table(self::$scm_event_table, $fields, $options);
 	}
 
-	private function create_scm_club_table()
+	private function create_scm_club_table(): void
 	{
 		$fields = [
 			'id_club'        => ['type' => 'integer', 'length' => 11, 'autoincrement' => true, 'notnull' => 1],
@@ -151,7 +151,7 @@ class ScmSetup extends DefaultModuleSetup
 		PersistenceContext::get_dbms_utils()->create_table(self::$scm_club_table, $fields, $options);
 	}
 
-	private function create_scm_day_table()
+	private function create_scm_day_table(): void
 	{
 		$fields = [
 			'id_day'       => ['type' => 'integer', 'length' => 11, 'autoincrement' => true, 'notnull' => 1],
@@ -170,7 +170,7 @@ class ScmSetup extends DefaultModuleSetup
 		PersistenceContext::get_dbms_utils()->create_table(self::$scm_day_table, $fields, $options);
 	}
 
-	private function create_scm_division_table()
+	private function create_scm_division_table(): void
 	{
 		$fields = [
 			'id_division'   => ['type' => 'integer', 'length' => 11, 'autoincrement' => true, 'notnull' => 1],
@@ -185,7 +185,7 @@ class ScmSetup extends DefaultModuleSetup
 		PersistenceContext::get_dbms_utils()->create_table(self::$scm_division_table, $fields, $options);
 	}
 
-	private function create_scm_game_table()
+	private function create_scm_game_table(): void
 	{
 		$fields = [
 			'id_game'             => ['type' => 'integer', 'length' => 65, 'autoincrement' => true, 'notnull' => 1],
@@ -232,24 +232,24 @@ class ScmSetup extends DefaultModuleSetup
 		PersistenceContext::get_dbms_utils()->create_table(self::$scm_game_table, $fields, $options);
 	}
 
-	private function create_scm_params_table()
+	private function create_scm_params_table(): void
 	{
 		$fields = [
 			'id_params'       => ['type' => 'integer', 'length' => 11, 'autoincrement' => true, 'notnull' => 1],
 			'params_event_id' => ['type' => 'integer', 'length' => 11, 'notnull' => 1],
 
-			'games_number'        => ['type' => 'integer', 'length' => 11],
-			'groups_number'       => ['type' => 'integer', 'length' => 11],
-			'teams_per_group'     => ['type' => 'integer', 'length' => 11],
+			'games_number'        => ['type' => 'integer', 'length' => 11, 'default' => 0],
+			'groups_number'       => ['type' => 'integer', 'length' => 11, 'default' => 0],
+			'teams_per_group'     => ['type' => 'integer', 'length' => 11, 'default' => 0],
 			'hat_ranking'         => ['type' => 'boolean', 'default' => 0],
-			'hat_days'            => ['type' => 'integer', 'length' => 11],
+			'hat_days'            => ['type' => 'integer', 'length' => 11, 'default' => 0],
 			'fill_games'          => ['type' => 'boolean', 'default' => 0],
 			'looser_bracket'      => ['type' => 'boolean', 'default' => 0],
-			'brackets_number'     => ['type' => 'integer', 'length' => 11],
+			'brackets_number'     => ['type' => 'integer', 'length' => 11, 'default' => 0],
 			'display_playgrounds' => ['type' => 'boolean', 'default' => 0],
 
 			'finals_type'       => ['type' => 'string', 'length' => 255, 'default' => "''"],
-			'rounds_number'     => ['type' => 'integer', 'length' => 11],
+			'rounds_number'     => ['type' => 'integer', 'length' => 11, 'default' => 0],
 			'draw_games'        => ['type' => 'boolean', 'default' => 0],
 			'has_overtime'      => ['type' => 'boolean', 'default' => 0],
 			'overtime_duration' => ['type' => 'integer', 'length' => 11, 'default' => 0],
@@ -291,7 +291,7 @@ class ScmSetup extends DefaultModuleSetup
 		PersistenceContext::get_dbms_utils()->create_table(self::$scm_params_table, $fields, $options);
 	}
 
-	private function create_scm_ranking_table()
+	private function create_scm_ranking_table(): void
 	{
 		$fields = [
 			'id_ranking'       => ['type' => 'integer', 'length' => 11, 'autoincrement' => true, 'notnull' => 1],
@@ -307,7 +307,7 @@ class ScmSetup extends DefaultModuleSetup
 		PersistenceContext::get_dbms_utils()->create_table(self::$scm_ranking_table, $fields, $options);
 	}
 
-	private function create_scm_season_table()
+	private function create_scm_season_table(): void
 	{
 		$fields = [
 			'id_season'     => ['type' => 'integer', 'length' => 11, 'autoincrement' => true, 'notnull' => 1],
@@ -324,7 +324,7 @@ class ScmSetup extends DefaultModuleSetup
 		PersistenceContext::get_dbms_utils()->create_table(self::$scm_season_table, $fields, $options);
 	}
 
-	private function create_scm_team_table()
+	private function create_scm_team_table(): void
 	{
 		$fields = [
 			'id_team'       => ['type' => 'integer', 'length' => 65, 'autoincrement' => true, 'notnull' => 1],
@@ -344,7 +344,7 @@ class ScmSetup extends DefaultModuleSetup
 		PersistenceContext::get_dbms_utils()->create_table(self::$scm_team_table, $fields, $options);
 	}
 
-	private function insert_data()
+	private function insert_data(): void
 	{
         // $file = new Folder(LangLoader::get_module_lang_path($this->module_id, LangLoader::get_locale()) . '/install.php');    
         $categories_file = ModulesManager::get_module_path('scm') . '/data/' . LangLoader::get_locale() . '/categories.csv';

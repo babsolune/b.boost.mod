@@ -3,42 +3,46 @@
  * @copyright   &copy; 2005-2026 PHPBoost
  * @license     https://www.gnu.org/licenses/gpl-3.0.html GNU/GPL-3.0
  * @author      Sebastien LARTIGUE <babsolune@phpboost.com>
- * @version     PHPBoost 6.1 - last update: 2024 06 12
+ * @version     PHPBoost 6.1 - last update: 2026 12 08
  * @since       PHPBoost 6.0 - 2024 06 12
 */
 
 class ScmMiniNextGame extends ModuleMiniMenu
 {
-	public function get_default_block()
+	public function get_default_block(): int
 	{
 		return self::BLOCK_POSITION__RIGHT;
 	}
 
-	public function get_menu_id()
+	public function get_menu_id(): string
 	{
 		return 'module-mini-next-scm';
 	}
 
-	public function get_menu_title()
+	public function get_menu_title(): string
 	{
 		return LangLoader::get_message('scm.mini.next', 'common', 'scm');
 	}
 
-	public function get_formated_title()
+	public function get_formated_title(): string
 	{
 		return LangLoader::get_message('scm.mini.next', 'common', 'scm');
 	}
 
-	public function is_displayed()
+	public function is_displayed(): bool
 	{
         $config = ScmConfig::load();
         if ($config->get_homepage() == ScmConfig::GAME_LIST)
+        {
             return !Url::is_current_url('/scm/', true) && ScmAuthorizationsService::check_authorizations()->read();
+        }
         else
+        {
             return !Url::is_current_url('/scm/game_list/') && ScmAuthorizationsService::check_authorizations()->read();
+        }
 	}
 
-	public function get_menu_content()
+	public function get_menu_content(): string
 	{
 		// Create file template
 		$view = new FileTemplate('scm/menus/ScmMiniNextGame.tpl');
@@ -56,13 +60,15 @@ class ScmMiniNextGame extends ModuleMiniMenu
         $running_events = ScmEventService::get_running_events_id();
         $events_id = $running_events ? implode(', ', $running_events) : 0;
 
-        $results = PersistenceContext::get_querier()->select('SELECT games.*, params.*
+        $results = PersistenceContext::get_querier()->select('
+            SELECT games.*, params.*
             FROM ' . ScmSetup::$scm_game_table . ' games
             LEFT JOIN ' . ScmSetup::$scm_params_table . ' params ON params.params_event_id = games.game_event_id
             WHERE games.game_date > :now
             AND (games.game_home_id = params.favorite_team_id OR games.game_away_id = params.favorite_team_id)
             AND games.game_event_id IN (' . $events_id . ')
-            ORDER BY games.game_date', [
+            ORDER BY games.game_date
+            ', [
                 'now' => $now->get_timestamp()
             ]
         );

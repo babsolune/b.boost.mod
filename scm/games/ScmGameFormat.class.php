@@ -3,13 +3,13 @@
  * @copyright   &copy; 2005-2026 PHPBoost
  * @license     https://www.gnu.org/licenses/gpl-3.0.html GNU/GPL-3.0
  * @author      Sebastien LARTIGUE <babsolune@phpboost.com>
- * @version     PHPBoost 6.1 - last update: 2024 06 12
+ * @version     PHPBoost 6.1 - last update: 2026 12 08
  * @since       PHPBoost 6.0 - 2024 06 12
 */
 
 class ScmGameFormat
 {
-    public static function format_categories($foreach, $c_class = false)
+    public static function format_categories(array $foreach, bool $c_class = false): FileTemplate
     {
         $view = new FileTemplate('scm/format/ScmFormatCategory.tpl');
         $lang = LangLoader::get_all_langs('scm');
@@ -58,7 +58,7 @@ class ScmGameFormat
         return $view;
     }
 
-    public static function format_cluster($foreach, $c_class = false, $round = false)
+    public static function format_cluster(array $foreach, bool $c_class = false, bool $round = false): FileTemplate
     {
         $now = new Date();
         $view = new FileTemplate('scm/format/ScmFormatCluster.tpl');
@@ -73,9 +73,13 @@ class ScmGameFormat
         {
             $event_id[] = $game['game_event_id'];
             if ($round)
+            {
                 $blocks[$game['game_round']][Date::to_format($game['game_date'], Date::FORMAT_DAY_MONTH_YEAR_TEXT)][] = $game;
+            }
             else
+            {
                 $blocks[Date::to_format($game['game_date'], Date::FORMAT_DAY_MONTH_YEAR_TEXT)][$game['game_round']][] = $game;
+            }
         }
         $event_id = (int)implode('', array_unique($event_id));
 
@@ -121,7 +125,7 @@ class ScmGameFormat
         return $view;
     }
 
-    public static function format_event($event_id, $foreach, $c_class = false, $round = false, $bracket = true)
+    public static function format_event(int $event_id, array $foreach, bool $c_class = false, bool $round = false, bool $bracket = true): FileTemplate
     {
         $view = new FileTemplate('scm/format/ScmFormatEvent.tpl');
         $lang = LangLoader::get_all_langs('scm');
@@ -148,16 +152,23 @@ class ScmGameFormat
                 $item = new ScmGame();
                 $item->set_properties($game);
 
-                if (!$round && !$bracket) {
+                if (!$round && !$bracket)
+                {
                     $c_link = false;
                     $link_name = '';
-                } elseif($round && !$bracket) {
+                }
+                elseif($round && !$bracket)
+                {
                     $c_link = true;
                     $link_name = $lang['scm.group'] . ' ' . ScmGroupService::ntl($item->get_game_cluster());
-                } elseif(!$round && $bracket) {
+                }
+                elseif(!$round && $bracket)
+                {
                     $c_link = false;
                     $link_name = '';
-                } else {
+                }
+                else
+                {
                     $c_link = false;
                     $link_name = '';
                 }
@@ -173,5 +184,4 @@ class ScmGameFormat
         return $view;
     }
 }
-
 ?>

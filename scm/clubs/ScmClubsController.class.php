@@ -3,18 +3,18 @@
  * @copyright   &copy; 2005-2026 PHPBoost
  * @license     https://www.gnu.org/licenses/gpl-3.0.html GNU/GPL-3.0
  * @author      Sebastien LARTIGUE <babsolune@phpboost.com>
- * @version     PHPBoost 6.1 - last update: 2024 06 12
+ * @version     PHPBoost 6.1 - last update: 2026 12 08
  * @since       PHPBoost 6.0 - 2024 06 12
 */
 
 class ScmClubsController extends DefaultModuleController
 {
-	protected function get_template_to_use()
+	protected function get_template_to_use(): FileTemplate
 	{
 		return new FileTemplate('scm/clubs/ScmClubsController.tpl');
 	}
 
-	public function execute(HTTPRequestCustom $request)
+	public function execute(HTTPRequestCustom $request): SiteDisplayResponse
 	{
 		$this->check_authorizations();
 
@@ -23,7 +23,7 @@ class ScmClubsController extends DefaultModuleController
 		return $this->generate_response();
 	}
 
-	private function build_view()
+	private function build_view(): void
 	{
 		$cache = ScmClubCache::load();
 
@@ -45,11 +45,16 @@ class ScmClubsController extends DefaultModuleController
 
         foreach (array_keys($clubs) as $key)
         {
-            if ($key === 'all') {
+            if ($key === 'all')
+            {
                 $allKey = [$key => $clubs[$key]];
-            } elseif ($key === 'other') {
+            }
+            elseif ($key === 'other')
+            {
                 $otherKey = [$key => $clubs[$key]];
-            } else {
+            }
+            else
+            {
                 $interpretedName = LangLoader::get_message($key, 'countries');
                 $otherKeysWithNames[$key] = $interpretedName;
             }
@@ -62,7 +67,8 @@ class ScmClubsController extends DefaultModuleController
         $reordered_clubs = [];
 
         // Add 'all' first if it exists
-        if (!empty($allKey)) {
+        if (!empty($allKey))
+        {
             $reordered_clubs = $allKey;
         }
 
@@ -73,25 +79,31 @@ class ScmClubsController extends DefaultModuleController
         }
 
         // Add 'other' last if it exists
-        if (!empty($otherKey)) {
+        if (!empty($otherKey))
+        {
             $reordered_clubs = array_merge($reordered_clubs, $otherKey);
         }
 
         // Iterate through reordered clubs and sort leagues and districts recursively
         foreach ($reordered_clubs as $country => $countries)
         {
-            if ($country == 'all') {
+            if ($country == 'all')
+            {
                 // Handle 'all' case
                 $this->view->assign_block_vars('countries', [
                     'COUNTRY_NAME' => $this->lang['scm.clubs.countries.team']
                 ]);
 
-                foreach ($countries as $country_club) {
+                foreach ($countries as $country_club)
+            
+                    {
                     $item = new ScmClub();
                     $item->set_properties($country_club);
                     $this->view->assign_block_vars('countries.items', $item->get_template_vars());
                 }
-            } else {
+            }
+            else
+            {
                 // Get district data for the country
                 $data = ScmClubService::get_district_data($countries['file']);
 
@@ -104,7 +116,8 @@ class ScmClubsController extends DefaultModuleController
                 $leaguesWithNames = [];
                 foreach ($countries as $leagueKey => $leagues)
                 {
-                    if ($leagueKey === 'file') {
+                    if ($leagueKey === 'file')
+                    {
                         continue;
                     }
                     $leagueName = ScmClubService::get_league($data, $leagueKey);
@@ -113,7 +126,8 @@ class ScmClubsController extends DefaultModuleController
                 asort($leaguesWithNames);
 
                 // Iterate through sorted leagues
-                foreach (array_keys($leaguesWithNames) as $leagueKey) {
+                foreach (array_keys($leaguesWithNames) as $leagueKey)
+                {
                     $leagues = $countries[$leagueKey];
 
                     // Assign league data
@@ -122,28 +136,35 @@ class ScmClubsController extends DefaultModuleController
                         'LEAGUE_NAME' => ScmClubService::get_league($data, $leagueKey),
                     ]);
 
-                    if (empty($leagueKey)) {
+                    if (empty($leagueKey))
+                    {
                         // Handle leagues without a key (e.g., root-level clubs)
-                        foreach ($leagues as $root_league_clubs) {
+                        foreach ($leagues as $root_league_clubs)
+                        {
                             usort($root_league_clubs, function($a, $b) {
                                 return strcmp($a['club_name'], $b['club_name']);
                             });
-                            foreach ($root_league_clubs as $root_league_club) {
+                            foreach ($root_league_clubs as $root_league_club)
+                            {
                                 $item = new ScmClub();
                                 $item->set_properties($root_league_club);
                                 $this->view->assign_block_vars('countries.items', $item->get_template_vars());
                             }
                         }
-                    } else {
+                    }
+                    else
+                    {
                         // Sort districts by their interpreted names
                         $districtsWithNames = [];
                         foreach ($leagues as $districtKey => $districts) {
-                            if (empty($districtKey)) {
+                            if (empty($districtKey))
+                            {
                                 // Handle districts without a key (e.g., root-level clubs in a league)
                                 usort($districts, function($a, $b) {
                                     return strcmp($a['club_name'], $b['club_name']);
                                 });
-                                foreach ($districts as $root_district_club) {
+                                foreach ($districts as $root_district_club)
+                                {
                                     $item = new ScmClub();
                                     $item->set_properties($root_district_club);
                                     $this->view->assign_block_vars('countries.leagues.items', $item->get_template_vars());
@@ -158,7 +179,8 @@ class ScmClubsController extends DefaultModuleController
                         asort($districtsWithNames);
 
                         // Iterate through sorted districts
-                        foreach (array_keys($districtsWithNames) as $districtKey) {
+                        foreach (array_keys($districtsWithNames) as $districtKey)
+                        {
                             $districts = $leagues[$districtKey];
 
                             // Assign district data
@@ -172,7 +194,8 @@ class ScmClubsController extends DefaultModuleController
                             });
 
                             // Add clubs in the district
-                            foreach ($districts as $district_club) {
+                            foreach ($districts as $district_club)
+                            {
                                 $item = new ScmClub();
                                 $item->set_properties($district_club);
                                 $this->view->assign_block_vars('countries.leagues.districts.items', $item->get_template_vars());
@@ -184,7 +207,7 @@ class ScmClubsController extends DefaultModuleController
         }
 	}
 
-	private function check_authorizations()
+	private function check_authorizations(): void
 	{
         if (!ScmAuthorizationsService::check_authorizations()->read())
         {
@@ -193,7 +216,7 @@ class ScmClubsController extends DefaultModuleController
         }
 	}
 
-	private function generate_response()
+	private function generate_response(): SiteDisplayResponse
 	{
 		$response = new SiteDisplayResponse($this->view);
 
@@ -209,7 +232,7 @@ class ScmClubsController extends DefaultModuleController
 		return $response;
 	}
 
-	public static function get_view()
+	public static function get_view(): FileTemplate
 	{
 		$object = new self('scm');
 		$object->check_authorizations();

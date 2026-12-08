@@ -3,20 +3,20 @@
  * @copyright   &copy; 2005-2026 PHPBoost
  * @license     https://www.gnu.org/licenses/gpl-3.0.html GNU/GPL-3.0
  * @author      Sebastien LARTIGUE <babsolune@phpboost.com>
- * @version     PHPBoost 6.1 - last update: 2024 06 12
+ * @version     PHPBoost 6.1 - last update: 2026 12 08
  * @since       PHPBoost 6.0 - 2024 06 12
 */
 
 class ScmEventHomeController extends DefaultModuleController
 {
-    private $event;
+    private ?ScmEvent $event = null;
 
-	protected function get_template_to_use()
+	protected function get_template_to_use(): FileTemplate
 	{
 		return new FileTemplate('scm/event/ScmEventHomeController.tpl');
 	}
 
-	public function execute(HTTPRequestCustom $request)
+	public function execute(HTTPRequestCustom $request): SiteDisplayResponse
 	{
 		$this->build_view();
 		$this->count_views_number($request);
@@ -25,7 +25,7 @@ class ScmEventHomeController extends DefaultModuleController
 		return $this->generate_response();
 	}
 
-	private function build_view()
+	private function build_view(): void
 	{
 		$event = $this->get_event();
 
@@ -88,84 +88,87 @@ class ScmEventHomeController extends DefaultModuleController
         ));
 	}
 
-	private function get_event()
+	private function get_event(): ScmEvent
 	{
 		if ($this->event === null)
 		{
 			$id = AppContext::get_request()->get_getint('event_id', 0);
 			if (!empty($id))
 			{
-				try {
+				try
+                {
 					$this->event = ScmEventService::get_event($id);
-				} catch (RowNotFoundException $e) {
+				}
+                catch (RowNotFoundException $e)
+                {
 					$error_controller = PHPBoostErrors::unexisting_page();
 					DispatchManager::redirect($error_controller);
 				}
 			}
 			else
+            {
 				$this->event = new ScmEvent();
+            }
 		}
 		return $this->event;
 	}
 
-    private function event_id()
+    private function event_id(): int
     {
         return $this->get_event()->get_id();
     }
 
-	private function count_views_number(HTTPRequestCustom $request)
+	private function count_views_number(HTTPRequestCustom $request): void
 	{
 		if (!$this->event->is_published())
 		{
 			$this->view->put('NOT_VISIBLE_MESSAGE', MessageHelper::display($this->lang['warning.element.not.visible'], MessageHelper::WARNING));
 		}
-		else
-		{
-			if ($request->get_url_referrer() && !TextHelper::strstr($request->get_url_referrer(), ScmUrlBuilder::event_home($this->event->get_id(), $this->event->get_event_slug())->rel()))
-			{
-				$this->event->set_views_number($this->event->get_views_number() + 1);
-				ScmEventService::update_views_number($this->event);
-			}
-		}
+		elseif ($request->get_url_referrer() && !TextHelper::strstr($request->get_url_referrer(), ScmUrlBuilder::event_home($this->event->get_id(), $this->event->get_event_slug())->rel()))
+        {
+            $this->event->set_views_number($this->event->get_views_number() + 1);
+            ScmEventService::update_views_number($this->event);
+        }
 	}
 
-	private function check_authorizations()
+	private function check_authorizations(): void
 	{
 		$event = $this->get_event();
 
 		$current_user = AppContext::get_current_user();
 		$not_authorized = !ScmAuthorizationsService::check_authorizations($event->get_id_category())->moderation() && !ScmAuthorizationsService::check_authorizations($event->get_id_category())->write();
 
-		switch ($event->get_publishing_state()) {
+		switch ($event->get_publishing_state())
+        {
 			case ScmEvent::PUBLISHED:
 				if (!ScmAuthorizationsService::check_authorizations($event->get_id_category())->read())
 				{
 					$error_controller = PHPBoostErrors::user_not_authorized();
 					DispatchManager::redirect($error_controller);
 				}
-			break;
+                break;
 			case ScmEvent::NOT_PUBLISHED:
 				if ($not_authorized || ($current_user->get_id() == User::VISITOR_LEVEL))
 				{
 					$error_controller = PHPBoostErrors::user_not_authorized();
 					DispatchManager::redirect($error_controller);
 				}
-			break;
+                break;
 			case ScmEvent::DEFERRED_PUBLICATION:
 				if (!$event->is_published() && ($not_authorized || ($current_user->get_id() == User::VISITOR_LEVEL)))
 				{
 					$error_controller = PHPBoostErrors::user_not_authorized();
 					DispatchManager::redirect($error_controller);
 				}
-			break;
+                break;
 			default:
 				$error_controller = PHPBoostErrors::unexisting_page();
 				DispatchManager::redirect($error_controller);
-			break;
+                break;
 		}
 	}
 
-	private function generate_response()
+	private function generate_response(): SiteDisplayResponse
 	{
 		$event = $this->get_event();
 		$category = $event->get_category();
@@ -183,10 +186,14 @@ class ScmEventHomeController extends DefaultModuleController
 		foreach ($categories as $id => $category)
 		{
 			if ($category->get_id() != Category::ROOT_CATEGORY)
+            {
 				$breadcrumb->add($category->get_name(), ScmUrlBuilder::display_category($category->get_id(), $category->get_rewrited_name()));
+            }
 		}
         if ($event->get_is_sub())
+        {
             $breadcrumb->add(ScmEventService::get_master_name($event->get_id()), ScmEventService::get_master_url($event->get_id()));
+        }
 		$breadcrumb->add($event->get_is_sub() ? ScmDivisionService::get_division($event->get_division_id())->get_division_name() : $event->get_event_name(), ScmUrlBuilder::event_home($event->get_id(), $event->get_event_slug()));
 		$breadcrumb->add($this->lang['scm.infos']);
 

@@ -4,18 +4,17 @@
  * @subpackage  Form\field\constraint
  * @copyright   &copy; 2005-2026 PHPBoost
  * @license     https://www.gnu.org/licenses/gpl-3.0.html GNU/GPL-3.0
- * @author      Julien BRISWALTER <j1.seth@phpboost.com>
- * @version     PHPBoost 6.1 - last update: 2021 07 04
- * @since       PHPBoost 4.1 - 2015 07 12
  * @author      Sebastien LARTIGUE <babsolune@phpboost.com>
+ * @version     PHPBoost 6.1 - last update: 2026 12 08
+ * @since       PHPBoost 6.1 - 2024 06 12
 */
 
 class ScmConstraintClubNameExists extends AbstractFormFieldConstraint
 {
-	private $club_id = 0;
-	private $error_message;
+	private int $club_id = 0;
+	private string $error_message = '';
 
-	public function __construct($club_id = 0, $error_message = '')
+	public function __construct(int $club_id = 0, string $error_message = '')
 	{
 		if (!empty($club_id))
 		{
@@ -30,12 +29,12 @@ class ScmConstraintClubNameExists extends AbstractFormFieldConstraint
 		$this->error_message = TextHelper::to_js_string($error_message);
 	}
 
-	public function validate(FormField $field)
+	public function validate(FormField $field): bool
 	{
 		return !$this->display_name_exists($field);
 	}
 
-	public function display_name_exists(FormField $field)
+	public function display_name_exists(FormField $field): mixed
 	{
 		if (!empty($this->club_id))
 		{
@@ -44,7 +43,7 @@ class ScmConstraintClubNameExists extends AbstractFormFieldConstraint
 				'club_id' => $this->club_id
 			]);
 		}
-		else if ($field->get_value())
+		elseif ($field->get_value())
 		{
 			return PersistenceContext::get_querier()->row_exists(ScmSetup::$scm_club_table, 'WHERE club_name=:club_name', [
 				'club_name' => $field->get_value()
@@ -53,7 +52,7 @@ class ScmConstraintClubNameExists extends AbstractFormFieldConstraint
 		return false;
 	}
 
-	public function get_js_validation(FormField $field)
+	public function get_js_validation(FormField $field): string
 	{
 		return 'DisplayNameExistValidator(' . TextHelper::to_js_string($field->get_id()) .', '. $this->error_message . ', ' . $this->club_id . ')';
 	}

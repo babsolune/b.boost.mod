@@ -9,10 +9,10 @@
 
 class ScmEventService
 {
-	private static $db_querier;
-	protected static $module_id = 'scm';
+	private static DBQuerier $db_querier;
+	protected static string $module_id = 'scm';
 
-	public static function __static()
+	public static function __static(): void
 	{
 		self::$db_querier = PersistenceContext::get_querier();
 	}
@@ -21,7 +21,7 @@ class ScmEventService
 	 * Count events number.
 	 * @param string $condition (optional) : Restriction to apply to the list of events
 	 */
-	public static function count($condition = '', $params = [])
+	public static function count(string $condition = '', array $params = []): int
 	{
 		return self::$db_querier->count(ScmSetup::$scm_event_table, $condition, $params);
 	}
@@ -30,7 +30,7 @@ class ScmEventService
 	 * Create a new entry in the database table.
 	 * @param ScmEvent $event : new ScmEvent
 	 */
-	public static function add(ScmEvent $event)
+	public static function add(ScmEvent $event): int
 	{
 		$result = self::$db_querier->insert(ScmSetup::$scm_event_table, $event->get_properties());
         ScmParamsService::add_params($result->get_last_inserted_id());
@@ -39,16 +39,16 @@ class ScmEventService
 	}
 
 	/**
-	 * @desc Update an entry.
+	 * Update an entry.
 	 * @param ScmEvent $event : ScmEvent to update
 	 */
-	public static function update(ScmEvent $event)
+	public static function update(ScmEvent $event): void
 	{
 		self::$db_querier->update(ScmSetup::$scm_event_table, $event->get_properties(), 'WHERE id = :id', ['id' => $event->get_id()]);
 	}
 
 	/**
-	 * @desc Update the number of views of a event.
+	 * Update the number of views of a event.
 	 * @param ScmEvent $event : ScmEvent to update
 	 */
 	public static function update_views_number(ScmEvent $event)
@@ -58,10 +58,8 @@ class ScmEventService
 
 	/**
 	 * Delete an entry.
-	 * @param string $condition : Restriction to apply to the list
-	 * @param string[] $params : Params of the condition
 	 */
-	public static function delete(int $id)
+	public static function delete(int $id): void
 	{
 		if (AppContext::get_current_user()->is_readonly())
         {
@@ -81,13 +79,15 @@ class ScmEventService
 
 	/**
 	 * Return the event with all its properties from its id.
-	 * @param int $id Item identifier
+	 * @param int $event_id Item identifier
 	 */
-	public static function get_event(int $event_id)
+	public static function get_event(int $event_id): ScmEvent
 	{
-		$row = self::$db_querier->select_single_row_query('SELECT event.*
+		$row = self::$db_querier->select_single_row_query('
+            SELECT event.*
             FROM ' . ScmSetup::$scm_event_table . ' event
-            WHERE event.id = :event_id', [
+            WHERE event.id = :event_id
+            ', [
                 'module_id' => self::$module_id,
                 'event_id' => $event_id
             ]
@@ -98,7 +98,7 @@ class ScmEventService
 		return $event;
 	}
 
-    public static function get_event_slug(int $event_id):string 
+    public static function get_event_slug(int $event_id): string
     {
         $event = self::get_event($event_id);
         return $event->get_event_slug();
@@ -107,22 +107,28 @@ class ScmEventService
 	/** Return all events. */
 	public static function get_events()
 	{
-		$results = self::$db_querier->select('SELECT event.*
-		FROM ' . ScmSetup::$scm_event_table . ' event');
+		$results = self::$db_querier->select('
+            SELECT event.*
+            FROM ' . ScmSetup::$scm_event_table . ' event
+            '
+        );
 
 		return $results;
 	}
 
 	/** Return all current events. */
-	public static function get_running_events():array
+	public static function get_running_events(): array
 	{
         $now = new Date();
         $running_events = [];
-		$results = self::$db_querier->select('SELECT event.*
+		$results = self::$db_querier->select('
+            SELECT event.*
             FROM ' . ScmSetup::$scm_event_table . ' event
-            WHERE event.end_date > :now', [
-            'now' => $now->get_timestamp()
-        ]);
+            WHERE event.end_date > :now
+            ', [
+                'now' => $now->get_timestamp()
+            ]
+        );
         while($row = $results->fetch())
         {
             $running_events[] = $row;
@@ -132,7 +138,7 @@ class ScmEventService
 	}
 
 	/** Return all current events. */
-	public static function get_running_events_id():array
+	public static function get_running_events_id(): array
 	{
         $running_events_id = [];
 		foreach (self::get_running_events() as $event)
@@ -143,33 +149,29 @@ class ScmEventService
 		return $running_events_id;
 	}
 
-    public static function get_event_type_lang(int $event_id)
+    public static function get_event_type_lang(int $event_id): string
     {
         $lang = LangLoader::get('common', 'scm');
 
-        $event_type = '';
         switch(self::get_event($event_id))
         {
             case('championship') :
-                $event_type = $lang['scm.championship'];
-                break;
+                return $lang['scm.championship'];
             case('cup') :
-                $event_type = $lang['scm.cup'];
-                break;
+                return $lang['scm.cup'];
             case('tournament') :
-                $event_type = $lang['scm.tournament'];
-                break;
+                return $lang['scm.tournament'];
+            default:
+                return '';
         };
-
-        return $event_type;
     }
 
-    public static function get_event_scoring_type(int $event_id):string
+    public static function get_event_scoring_type(int $event_id): string
     {
         return self::get_event($event_id)->get_scoring_type();
     }
 
-    public static function is_master(int $event_id):bool
+    public static function is_master(int $event_id): bool
     {
         $master_list = [];
         foreach (self::get_events() as $event)
@@ -181,7 +183,7 @@ class ScmEventService
         return in_array($event_id, $master_list);
     }
 
-    public static function get_master_name(int $event_id):string
+    public static function get_master_name(int $event_id): string
     {
         $event = self::get_event($event_id);
         $master_event_id = $event->get_master_id();
@@ -197,7 +199,7 @@ class ScmEventService
         return $master_event_id ? $division->get_division_name() . ' ' . $season->get_season_name() : '';
     }
 
-    public static function get_master_division(int $event_id):string
+    public static function get_master_division(int $event_id): string
     {
         $event = self::get_event($event_id);
         $master_event_id = $event->get_master_id();
@@ -212,7 +214,7 @@ class ScmEventService
         return $master_event_id ? $division->get_division_name() : '';
     }
 
-    public static function get_master_season(int $event_id):string
+    public static function get_master_season(int $event_id): string
     {
         $event = self::get_event($event_id);
         $master_event_id = $event->get_master_id();
@@ -227,7 +229,7 @@ class ScmEventService
         return $master_event_id ? $season->get_season_name() : '';
     }
 
-    public static function get_master_url(int $event_id):string
+    public static function get_master_url(int $event_id): string
     {
         $event = self::get_event($event_id);
         $master_event_id = $event->get_master_id();
@@ -241,14 +243,14 @@ class ScmEventService
         return $master_event_id ? ScmUrlBuilder::event_home($master_event_id, $master_event->get_event_slug())->rel() : '';
     }
 
-    public static function is_sub_event(int $event_id):bool
+    public static function is_sub_event(int $event_id): bool
     {
         $event = self::get_event($event_id);
 
         return $event->get_is_sub();
     }
 
-    public static function get_sub_list(int $event_id):array
+    public static function get_sub_list(int $event_id): array
     {
         $sub_list = [];
         foreach (self::get_events() as $event)
@@ -259,7 +261,7 @@ class ScmEventService
         return $sub_list;
     }
 
-    public static function is_last_sub($master_id, int $event_id):bool
+    public static function is_last_sub(int $master_id, int $event_id): bool
     {
         $sub_list = [];
         foreach (self::get_sub_list($master_id) as $event)
@@ -269,7 +271,7 @@ class ScmEventService
         return self::get_event($event_id)->get_sub_order() == count($sub_list);
     }
 
-    public static function check_event_display(int $event_id):bool
+    public static function check_event_display(int $event_id): bool
     {
         $now = new Date();
 
@@ -279,7 +281,7 @@ class ScmEventService
         return $start_date < $now->get_timestamp() && $end_date > $now->get_timestamp() && !$event->get_is_sub();
     }
 
-	public static function clear_cache()
+	public static function clear_cache(): void
 	{
 		Feed::clear_cache('scm');
 		ScmEventCache::invalidate();

@@ -3,23 +3,23 @@
  * @copyright   &copy; 2005-2026 PHPBoost
  * @license     https://www.gnu.org/licenses/gpl-3.0.html GNU/GPL-3.0
  * @author      Sebastien LARTIGUE <babsolune@phpboost.com>
- * @version     PHPBoost 6.1 - last update: 2024 06 12
+ * @version     PHPBoost 6.1 - last update: 2026 12 08
  * @since       PHPBoost 6.0 - 2024 06 12
 */
 
 class ScmPracticeController extends DefaultModuleController
 {
-    private $event;
-    private $params;
-    private $division;
-    private $return_games;
+    private ?ScmEvent $event = null;
+    private ScmParams $params;
+    private ScmDivision $division;
+    private bool $return_games;
 
-    protected function get_template_to_use()
+    protected function get_template_to_use(): FileTemplate
 	{
 		return new FileTemplate('scm/content/ScmPracticeController.tpl');
 	}
 
-	public function execute(HTTPRequestCustom $request)
+	public function execute(HTTPRequestCustom $request): SiteDisplayResponse
 	{
         $this->init();
         if ($this->return_games) 
@@ -37,20 +37,20 @@ class ScmPracticeController extends DefaultModuleController
             'C_RETURN_GAMES'   => $this->return_games,
             'C_ONE_DAY'        => $this->get_event()->get_oneday(),
             'C_HAS_GAMES'      => ScmGameService::has_games($this->event_id()),
-            'C_DISPLAY_PLAYGROUNDS' => $this->get_params($this->event_id())->get_display_playgrounds()
+            'C_DISPLAY_PLAYGROUNDS' => $this->get_params()->get_display_playgrounds()
         ]);
 
 		return $this->generate_response();
 	}
 
-    private function init()
+    private function init(): void
     {
 		$this->division = ScmDivisionCache::load()->get_division($this->get_event()->get_division_id());
         $this->return_games = $this->get_event()->get_event_game_type() == ScmEvent::RETURN_GAMES;
     }
 
 	/** Bracket with return matches */
-	private function build_round_trip_view()
+	private function build_round_trip_view(): void
 	{
         $games = ScmGameService::get_games($this->event_id());
 
@@ -110,10 +110,10 @@ class ScmPracticeController extends DefaultModuleController
                         {
                             $game = new ScmGame();
                             $game->set_properties($game_a);
-    
+
                             $total_home = (int)$game_a['game_home_score'] + (int)$game_b['game_away_score'];
                             $total_away = (int)$game_a['game_away_score'] + (int)$game_b['game_home_score'];
-    
+
                             $this->view->assign_block_vars('games', array_merge(
                                 $game->get_template_vars(),
                                 Date::get_array_tpl_vars($game_a['game_date'], 'game_date_a'),
@@ -135,7 +135,8 @@ class ScmPracticeController extends DefaultModuleController
                         }
                     }
                 }
-                else {
+                else
+                {
                     $game = new ScmGame();
                     $game->set_properties($game_a);
 
@@ -152,9 +153,13 @@ class ScmPracticeController extends DefaultModuleController
 
         usort($games, function($a, $b) {
             if ($a['game_date'] == $b['game_date'])
+            {
                 return $a['game_order'] - $b['game_order'];
+            }
             else
+            {
                 return $a['game_date'] - $b['game_date'];
+            }
         });
 
         $dates = [];
@@ -179,16 +184,19 @@ class ScmPracticeController extends DefaultModuleController
         }
 	}
 
-	private function get_event()
+	private function get_event(): ScmEvent
 	{
 		if ($this->event === null)
 		{
 			$id = AppContext::get_request()->get_getint('event_id', 0);
 			if (!empty($id))
 			{
-				try {
+				try
+                {
 					$this->event = ScmEventService::get_event($id);
-				} catch (RowNotFoundException $e) {
+				}
+                catch (RowNotFoundException $e)
+                {
 					$error_controller = PHPBoostErrors::unexisting_page();
 					DispatchManager::redirect($error_controller);
 				}
@@ -199,18 +207,21 @@ class ScmPracticeController extends DefaultModuleController
 		return $this->event;
 	}
 
-    private function event_id()
+    private function event_id(): int
     {
         return $this->get_event()->get_id();
     }
 
-    private function get_params()
+    private function get_params(): ScmParams
 	{
         if (!empty($this->event_id()))
         {
-            try {
+            try
+            {
                 $this->params = ScmParamsService::get_params($this->event_id());
-            } catch (RowNotFoundException $e) {
+            }
+            catch (RowNotFoundException $e)
+            {
                 $error_controller = PHPBoostErrors::unexisting_page();
                 DispatchManager::redirect($error_controller);
             }
@@ -218,43 +229,44 @@ class ScmPracticeController extends DefaultModuleController
 		return $this->params;
 	}
 
-	private function check_authorizations()
+	private function check_authorizations(): void
 	{
 		$event = $this->get_event();
 
 		$current_user = AppContext::get_current_user();
 		$not_authorized = !ScmAuthorizationsService::check_authorizations($event->get_id_category())->moderation() && !ScmAuthorizationsService::check_authorizations($event->get_id_category())->write() && !ScmAuthorizationsService::check_authorizations($event->get_id_category())->read();
 
-		switch ($event->get_publishing_state()) {
+		switch ($event->get_publishing_state())
+        {
 			case ScmEvent::PUBLISHED:
 				if (!ScmAuthorizationsService::check_authorizations($event->get_id_category())->read())
 				{
 					$error_controller = PHPBoostErrors::user_not_authorized();
 					DispatchManager::redirect($error_controller);
 				}
-			break;
+                break;
 			case ScmEvent::NOT_PUBLISHED:
 				if ($not_authorized || ($current_user->get_id() == User::VISITOR_LEVEL))
 				{
 					$error_controller = PHPBoostErrors::user_not_authorized();
 					DispatchManager::redirect($error_controller);
 				}
-			break;
+                break;
 			case ScmEvent::DEFERRED_PUBLICATION:
 				if (!$event->is_published() && ($not_authorized || ($current_user->get_id() == User::VISITOR_LEVEL)))
 				{
 					$error_controller = PHPBoostErrors::user_not_authorized();
 					DispatchManager::redirect($error_controller);
 				}
-			break;
+                break;
 			default:
 				$error_controller = PHPBoostErrors::unexisting_page();
 				DispatchManager::redirect($error_controller);
-			break;
+                break;
 		}
 	}
 
-	private function generate_response()
+	private function generate_response(): SiteDisplayResponse
 	{
 		$event = $this->get_event();
 		$category = $event->get_category();
@@ -272,10 +284,14 @@ class ScmPracticeController extends DefaultModuleController
 		foreach ($categories as $id => $category)
 		{
 			if ($category->get_id() != Category::ROOT_CATEGORY)
+            {
 				$breadcrumb->add($category->get_name(), ScmUrlBuilder::display_category($category->get_id(), $category->get_rewrited_name()));
+            }
 		}
         if ($event->get_is_sub())
+        {
             $breadcrumb->add(ScmEventService::get_master_name($event->get_id()), ScmEventService::get_master_url($event->get_id()));
+        }
 		$breadcrumb->add($event->get_is_sub() ? ScmDivisionService::get_division($event->get_division_id())->get_division_name() : $event->get_event_name(), ScmUrlBuilder::event_home($event->get_id(), $event->get_event_slug()));
 		$breadcrumb->add($this->lang['scm.games.list'], ScmUrlBuilder::display_practice($event->get_id(), $event->get_event_slug()));
 

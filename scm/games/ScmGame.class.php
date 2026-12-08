@@ -47,394 +47,319 @@ class ScmGame
     const DELAYED = 'delayed';
     const STOPPED = 'stopped';
 
-    function get_id_game()
-    {
+    public function get_id_game(): mixed{
         return $this->id_game;
     }
 
-    function set_id_game($id_game)
-    {
+    public function set_id_game(mixed $id_game): void {
         $this->id_game = $id_game;
     }
 
-    function get_game_event_id()
-    {
+    public function get_game_event_id(): mixed{
         return $this->game_event_id;
     }
 
-    function set_game_event_id($game_event_id)
-    {
+    public function set_game_event_id(mixed $game_event_id): void {
         $this->game_event_id = $game_event_id;
     }
 
-    function get_game_type()
-    {
+    public function get_game_type(): mixed{
         return $this->game_type;
     }
 
-    function set_game_type($game_type)
-    {
+    public function set_game_type(mixed $game_type): void {
         $this->game_type = $game_type;
     }
 
-    function get_game_cluster()
-    {
+    public function get_game_cluster(): mixed{
         return $this->game_cluster;
     }
 
-    function set_game_cluster($game_cluster)
-    {
+    public function set_game_cluster(mixed $game_cluster): void {
         $this->game_cluster = $game_cluster;
     }
 
-    function get_game_round()
-    {
+    public function get_game_round(): mixed{
         return $this->game_round;
     }
 
-    function set_game_round($game_round)
-    {
+    public function set_game_round(mixed $game_round): void {
         $this->game_round = $game_round;
     }
 
-    function get_game_order()
-    {
+    public function get_game_order(): mixed{
         return $this->game_order;
     }
 
-    function set_game_order($game_order)
-    {
+    public function set_game_order(mixed $game_order): void {
         $this->game_order = $game_order;
     }
 
-    function get_game_playground()
-    {
+    public function get_game_playground(): mixed{
         return $this->game_playground;
     }
 
-    function set_game_playground($game_playground)
-    {
+    public function set_game_playground(mixed $game_playground): void {
         $this->game_playground = $game_playground;
     }
 
-    function get_game_home_id()
-    {
+    public function get_game_home_id(): mixed{
         return $this->game_home_id;
     }
 
-    function set_game_home_id($game_home_id)
-    {
+    public function set_game_home_id(mixed $game_home_id): void {
         $this->game_home_id = $game_home_id;
     }
 
-    function get_game_home_score()
-    {
+    public function get_game_home_score(): mixed{
         return $this->game_home_score;
     }
 
-    function set_game_home_score($game_home_score)
-    {
+    public function set_game_home_score(mixed $game_home_score): void {
         $this->game_home_score = $game_home_score;
     }
 
-    function get_game_home_pen()
-    {
+    public function get_game_home_pen(): mixed{
         return $this->game_home_pen;
     }
 
-    function set_game_home_pen($game_home_pen)
-    {
+    public function set_game_home_pen(mixed $game_home_pen): void {
         $this->game_home_pen = $game_home_pen;
     }
 
-    function get_game_home_off_bonus()
-    {
+    public function get_game_home_off_bonus(): mixed{
         return $this->game_home_off_bonus;
     }
 
-    function set_game_home_off_bonus($game_home_off_bonus)
-    {
+    public function set_game_home_off_bonus(mixed $game_home_off_bonus): void {
         $this->game_home_off_bonus = $game_home_off_bonus;
     }
 
-    function get_game_home_def_bonus()
-    {
+    public function get_game_home_def_bonus(): mixed{
         return $this->game_home_def_bonus;
     }
 
-    function set_game_home_def_bonus($game_home_def_bonus)
-    {
+    public function set_game_home_def_bonus(mixed $game_home_def_bonus): void {
         $this->game_home_def_bonus = $game_home_def_bonus;
     }
 
-	public function add_game_home_goals($game_home_goals)
-	{
+	public function add_game_home_goals(mixed $game_home_goals): void{
 		$this->game_home_goals[] = $game_home_goals;
 	}
 
-    function get_game_home_goals()
-    {
+    public function get_game_home_goals(): mixed{
         return $this->game_home_goals;
     }
 
-    function set_game_home_goals($game_home_goals)
-    {
+    public function set_game_home_goals(mixed $game_home_goals): void {
         $this->game_home_goals = $game_home_goals;
     }
 
-	public function add_game_home_yellow($game_home_yellow)
-	{
+	public function add_game_home_yellow(mixed $game_home_yellow): void{
 		$this->game_home_yellow[] = $game_home_yellow;
 	}
 
-    function get_game_home_yellow()
-    {
+    public function get_game_home_yellow(): mixed{
         return $this->game_home_yellow;
     }
 
-    function set_game_home_yellow($game_home_yellow)
-    {
+    public function set_game_home_yellow(mixed $game_home_yellow): void {
         $this->game_home_yellow = $game_home_yellow;
     }
 
-	public function add_game_home_red($game_home_red)
-	{
+	public function add_game_home_red(mixed $game_home_red): void{
 		$this->game_home_red[] = $game_home_red;
 	}
 
-    function get_game_home_red()
-    {
+    public function get_game_home_red(): mixed{
         return $this->game_home_red;
     }
 
-    function set_game_home_red($game_home_red)
-    {
+    public function set_game_home_red(mixed $game_home_red): void {
         $this->game_home_red = $game_home_red;
     }
 
-    function get_game_home_empty()
-    {
+    public function get_game_home_empty(): mixed{
         return $this->game_home_empty;
     }
 
-    function set_game_home_empty($game_home_empty)
-    {
+    public function set_game_home_empty(mixed $game_home_empty): void {
         $this->game_home_empty = $game_home_empty;
     }
 
-    function get_game_home_forfeit()
-    {
+    public function get_game_home_forfeit(): mixed{
         return $this->game_home_forfeit;
     }
 
-    function set_game_home_forfeit($game_home_forfeit)
-    {
+    public function set_game_home_forfeit(mixed $game_home_forfeit): void {
         $this->game_home_forfeit = $game_home_forfeit;
     }
 
-    function get_game_away_id()
-    {
+    public function get_game_away_id(): mixed{
         return $this->game_away_id;
     }
 
-    function set_game_away_id($game_away_id)
-    {
+    public function set_game_away_id(mixed $game_away_id): void {
         $this->game_away_id = $game_away_id;
     }
 
-    function get_game_away_score()
-    {
+    public function get_game_away_score(): mixed{
         return $this->game_away_score;
     }
 
-    function set_game_away_score($game_away_score)
-    {
+    public function set_game_away_score(mixed $game_away_score): void {
         $this->game_away_score = $game_away_score;
     }
 
-    function get_game_away_pen()
-    {
+    public function get_game_away_pen(): mixed{
         return $this->game_away_pen;
     }
 
-    function set_game_away_pen($game_away_pen)
-    {
+    public function set_game_away_pen(mixed $game_away_pen): void {
         $this->game_away_pen = $game_away_pen;
     }
 
-    function get_game_away_off_bonus()
-    {
+    public function get_game_away_off_bonus(): mixed{
         return $this->game_away_off_bonus;
     }
 
-    function set_game_away_off_bonus($game_away_off_bonus)
-    {
+    public function set_game_away_off_bonus(mixed $game_away_off_bonus): void {
         $this->game_away_off_bonus = $game_away_off_bonus;
     }
 
-    function get_game_away_def_bonus()
-    {
+    public function get_game_away_def_bonus(): mixed{
         return $this->game_away_def_bonus;
     }
 
-    function set_game_away_def_bonus($game_away_def_bonus)
-    {
+    public function set_game_away_def_bonus(mixed $game_away_def_bonus): void {
         $this->game_away_def_bonus = $game_away_def_bonus;
     }
 
-	public function add_game_away_goals($game_away_goals)
-	{
+	public function add_game_away_goals(mixed $game_away_goals): void{
 		$this->game_away_goals[] = $game_away_goals;
 	}
 
-    function get_game_away_goals()
-    {
+    public function get_game_away_goals(): mixed{
         return $this->game_away_goals;
     }
 
-    function set_game_away_goals($game_away_goals)
-    {
+    public function set_game_away_goals(mixed $game_away_goals): void {
         $this->game_away_goals = $game_away_goals;
     }
 
-	public function add_game_away_yellow($game_away_yellow)
-	{
+	public function add_game_away_yellow(mixed $game_away_yellow): void{
 		$this->game_away_yellow[] = $game_away_yellow;
 	}
 
-    function get_game_away_yellow()
-    {
+    public function get_game_away_yellow(): mixed{
         return $this->game_away_yellow;
     }
 
-    function set_game_away_yellow($game_away_yellow)
-    {
+    public function set_game_away_yellow(mixed $game_away_yellow): void {
         $this->game_away_yellow = $game_away_yellow;
     }
 
-	public function add_game_away_red($game_away_red)
-	{
+	public function add_game_away_red(mixed $game_away_red): void{
 		$this->game_away_red[] = $game_away_red;
 	}
 
-    function get_game_away_red()
-    {
+    public function get_game_away_red(): mixed{
         return $this->game_away_red;
     }
 
-    function set_game_away_red($game_away_red)
-    {
+    public function set_game_away_red(mixed $game_away_red): void {
         $this->game_away_red = $game_away_red;
     }
 
-    function get_game_away_empty()
-    {
+    public function get_game_away_empty(): mixed{
         return $this->game_away_empty;
     }
 
-    function set_game_away_empty($game_away_empty)
-    {
+    public function set_game_away_empty(mixed $game_away_empty): void {
         $this->game_away_empty = $game_away_empty;
     }
 
-    function get_game_away_forfeit()
-    {
+    public function get_game_away_forfeit(): mixed{
         return $this->game_away_forfeit;
     }
 
-    function set_game_away_forfeit($game_away_forfeit)
-    {
+    public function set_game_away_forfeit(mixed $game_away_forfeit): void {
         $this->game_away_forfeit = $game_away_forfeit;
     }
 
-    function get_game_date()
-    {
+    public function get_game_date(): mixed{
         return $this->game_date;
     }
 
-    function set_game_date(Date $game_date)
-    {
+    public function set_game_date(Date $game_date): void{
         $this->game_date = $game_date;
     }
 
-    function get_game_video()
-    {
+    public function get_game_video(): Url{
 		if (!$this->game_video instanceof Url)
 			return new Url('');
 
 		return $this->game_video;
     }
 
-    function set_game_video(Url $game_video)
-    {
+    public function set_game_video(Url $game_video): void{
         $this->game_video = $game_video;
     }
 
-    function get_game_summary()
-    {
+    public function get_game_summary(): mixed{
         return $this->game_summary;
     }
 
-    function set_game_summary($game_summary)
-    {
+    public function set_game_summary(mixed $game_summary): void {
         $this->game_summary = $game_summary;
     }
 
-    function get_game_status()
-    {
+    public function get_game_status(): mixed{
         return $this->game_status;
     }
 
-    function set_game_status($game_status)
-    {
+    public function set_game_status(mixed $game_status): void {
         $this->game_status = $game_status;
     }
 
-    function get_game_stadium()
-    {
+    public function get_game_stadium(): mixed{
         return $this->game_stadium;
     }
 
-    function set_game_stadium($game_stadium)
-    {
+    public function set_game_stadium(mixed $game_stadium): void {
         $this->game_stadium = $game_stadium;
     }
 
-    function get_game_stadium_name()
-    {
+    public function get_game_stadium_name(): mixed{
         return $this->game_stadium_name;
     }
 
-    function set_game_stadium_name($game_stadium_name)
-    {
+    public function set_game_stadium_name(mixed $game_stadium_name): void {
         $this->game_stadium_name = $game_stadium_name;
     }
 
     // Extra functions
-    function is_exempted_game() {
+    public function is_exempted_game(): ?bool{
         if (!$this->game_home_id || !$this->game_away_id)
-            return;
-        return ScmTeamService::get_team($this->game_home_id)->get_team_status() == ScmParams::EXEMPT || ScmTeamService::get_team($this->game_away_id)->get_team_status() == ScmParams::EXEMPT;
+            return null;
+        return ScmTeamService::get_team($this->game_home_id)->get_team_status() === ScmParams::EXEMPT || ScmTeamService::get_team($this->game_away_id)->get_team_status() === ScmParams::EXEMPT;
     }
 
-    function is_forfeit_game() {
+    public function is_forfeit_game(): ?bool{
         if (!$this->game_home_id || !$this->game_away_id)
-            return;
-        return ScmTeamService::get_team($this->game_home_id)->get_team_status() == ScmParams::FORFEIT || ScmTeamService::get_team($this->game_away_id)->get_team_status() == ScmParams::FORFEIT;
+            return null;
+        return ScmTeamService::get_team($this->game_home_id)->get_team_status() === ScmParams::FORFEIT || ScmTeamService::get_team($this->game_away_id)->get_team_status() === ScmParams::FORFEIT;
     }
 
-    function has_score()
-    {
+    public function has_score(): bool{
         return $this->game_home_score != '' && $this->game_away_score != '';
     }
 
-    function get_event_type()
-    {
+    public function get_event_type(): void{
         return;
     }
 
-    public function get_properties()
-	{
+    public function get_properties(): array{
 		return [
             'id_game'             => $this->get_id_game(),
 			'game_event_id'       => $this->get_game_event_id(),
@@ -472,8 +397,7 @@ class ScmGame
         ];
 	}
 
-	public function set_properties(array $properties)
-	{
+	public function set_properties(array $properties): void{
 		$this->id_game             = $properties['id_game'];
 		$this->game_event_id       = $properties['game_event_id'];
 		$this->game_type           = $properties['game_type'];
@@ -509,14 +433,27 @@ class ScmGame
 		$this->game_stadium_name   = $properties['game_stadium_name'];
 	}
 
-	public function init_default_properties()
-	{
+	public function init_default_properties(): void{
         $this->game_date  = new Date();
 		$this->game_video = new Url('');
 	}
 
-	public function get_template_vars()
-	{
+	public function get_template_vars(): array{
+        foreach (['game_home_id', 'game_away_id'] as $team_property)
+        {
+            if ($this->{$team_property})
+            {
+                try
+                {
+                    ScmTeamService::get_team($this->{$team_property});
+                }
+                catch (RowNotFoundException $e)
+                {
+                    $this->{$team_property} = 0;
+                }
+            }
+        }
+
         $lang = LangLoader::get_module_langs('scm');
         $c_home_score = $this->game_home_score != '';
         $c_home_pen   = $this->game_home_pen != '';
@@ -546,6 +483,7 @@ class ScmGame
         }
 
 		$address = ScmTeamService::get_team($this->game_home_id) ? (ScmConfig::load()->is_googlemaps_available() && $this->game_stadium ? $this->stadium_map()->display() : $this->game_stadium_name) : '';
+		$u_waze = ScmTeamService::get_team($this->game_home_id) ? (ScmConfig::load()->is_googlemaps_available() && $this->game_stadium ? $this->waze_link() : '#') : '#';
         $event = ScmEventService::get_event($this->game_event_id);
 
         return array_merge(
@@ -625,13 +563,13 @@ class ScmGame
                 'U_VIDEO'         => $this->game_video->absolute(),
                 'SUMMARY'         => $summary,
                 'STATUS'          => $status,
-                'STADIUM'         => $address
+                'STADIUM'         => $address,
+                'U_WAZE'          => $u_waze
             ]
         );
     }
 
-    public function get_details_template($view, $index)
-    {
+    public function get_details_template($view, $index): void{
         foreach ($this->get_game_home_goals() as $details)
 		{
 			$view->assign_block_vars($index . '.home_goals', [
@@ -685,13 +623,35 @@ class ScmGame
         $real_club->set_properties((array)ScmClubCache::load()->get_club($real_id));
 
         $real_stadium = [];
-        foreach (TextHelper::deserialize($real_club->get_club_locations()) as $options)
+        $club_locations = TextHelper::deserialize($real_club->get_club_locations());
+        foreach (is_array($club_locations) ? $club_locations : [] as $options)
         {
             if ($options['name'] == $this->get_game_stadium_name() && $this->get_game_stadium_name())
                 $real_stadium[] = $options;
         }
 
         return new GoogleMapsDisplayMap(TextHelper::serialize($real_stadium), 'game_stadium_' . $this->id_game, $this->get_game_stadium_name());
+    }
+
+    private function waze_link()
+    {
+        $team = ScmTeamService::get_team($this->game_home_id);
+        $club = ScmClubCache::load()->get_club($team->get_team_club_id());
+        $real_id = $club['club_sub'] ? $club['club_master'] : $club['id_club'];
+        $real_club = new ScmClub();
+        $real_club->set_properties((array)ScmClubCache::load()->get_club($real_id));
+
+        $lat = $lng = 0;
+        $club_locations = TextHelper::deserialize($real_club->get_club_locations());
+        foreach (is_array($club_locations) ? $club_locations : [] as $options)
+        {
+            if ($options['name'] == $this->get_game_stadium_name() && $this->get_game_stadium_name()) {
+                $lat = $options['latitude'];
+                $lng = $options['longitude'];
+            }
+        }
+
+        return 'https://www.waze.com/ul?ll=' . $lat . '%2C' . $lng . '&navigate=yes';
     }
 
 }

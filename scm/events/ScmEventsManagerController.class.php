@@ -3,16 +3,16 @@
  * @copyright   &copy; 2005-2026 PHPBoost
  * @license     https://www.gnu.org/licenses/gpl-3.0.html GNU/GPL-3.0
  * @author      Sebastien LARTIGUE <babsolune@phpboost.com>
- * @version     PHPBoost 6.1 - last update: 2024 06 12
+ * @version     PHPBoost 6.1 - last update: 2026 12 08
  * @since       PHPBoost 6.0 - 2024 06 12
 */
 
 class ScmEventsManagerController extends DefaultModuleController
 {
-	private $elements_number = 0;
-	private $ids = [];
+	private int $elements_number = 0;
+	private array $ids = [];
 
-	public function execute(HTTPRequestCustom $request)
+	public function execute(HTTPRequestCustom $request): SiteDisplayResponse
 	{
 		$this->check_authorizations();
 
@@ -23,7 +23,7 @@ class ScmEventsManagerController extends DefaultModuleController
 		return $this->generate_response($current_page);
 	}
 
-	private function build_table()
+	private function build_table(): int
 	{
 		$display_categories = CategoriesService::get_categories_manager()->get_categories_cache()->has_categories();
 
@@ -40,7 +40,9 @@ class ScmEventsManagerController extends DefaultModuleController
         ];
 
 		if (!$display_categories)
+        {
 			unset($columns[1]);
+        }
 
 		$table_model = new SQLHTMLTableModel(
             ScmSetup::$scm_event_table,
@@ -56,7 +58,9 @@ class ScmEventsManagerController extends DefaultModuleController
 		$table_model->add_filter(new HTMLTableDateGreaterThanOrEqualsToSQLFilter('start_date', 'filter1', $this->lang['scm.event.start.date'] . ' ' . TextHelper::lcfirst($this->lang['common.minimum'])));
 		$table_model->add_filter(new HTMLTableDateLessThanOrEqualsToSQLFilter('start_date', 'filter2', $this->lang['scm.event.start.date'] . ' ' . TextHelper::lcfirst($this->lang['common.maximum'])));
 		if ($display_categories)
+        {
 			$table_model->add_filter(new HTMLTableCategorySQLFilter('filter4'));
+        }
 
 		$status_list = [
             Item::PUBLISHED => $this->lang['common.status.published'],
@@ -88,7 +92,8 @@ class ScmEventsManagerController extends DefaultModuleController
 
             $games_status = ScmGameService::has_games($item->get_id()) ? '<i class="far fa-square-check"></i>' : '<i class="far fa-square"></i>';
 
-            switch ($item->get_event_type()) {
+            switch ($item->get_event_type())
+            {
                 case ScmEvent::CUP :
                     $event_type = $this->lang['scm.cup'];
                 break;
@@ -103,7 +108,8 @@ class ScmEventsManagerController extends DefaultModuleController
                 break;
             }
 
-            switch ($item->get_event_game_type()) {
+            switch ($item->get_event_game_type())
+            {
                 case ScmEvent::SINGLE_GAMES :
                     $game_type = $this->lang['scm.single.games'];
                 break;
@@ -125,7 +131,9 @@ class ScmEventsManagerController extends DefaultModuleController
             ];
 
 			if (!$display_categories)
+            {
 				unset($row[1]);
+            }
 
 			$results[] = new HTMLTableRow($row);
 		}
@@ -136,7 +144,7 @@ class ScmEventsManagerController extends DefaultModuleController
 		return $table->get_page_number();
 	}
 
-	private function execute_multiple_delete_if_needed(HTTPRequestCustom $request)
+	private function execute_multiple_delete_if_needed(HTTPRequestCustom $request): void
     {
         if ($request->get_string('delete-selected-elements', false))
         {
@@ -158,7 +166,7 @@ class ScmEventsManagerController extends DefaultModuleController
         }
     }
 
-	private function check_authorizations()
+	private function check_authorizations(): void
 	{
 		if (!ScmAuthorizationsService::check_authorizations()->moderation())
 		{
@@ -167,7 +175,7 @@ class ScmEventsManagerController extends DefaultModuleController
 		}
 	}
 
-	private function generate_response($page = 1)
+	private function generate_response(int|string $page = 1): SiteDisplayResponse
 	{
 		$response = new SiteDisplayResponse($this->view);
 

@@ -3,7 +3,7 @@
  * @copyright   &copy; 2005-2026 PHPBoost
  * @license     https://www.gnu.org/licenses/gpl-3.0.html GNU/GPL-3.0
  * @author      Sebastien LARTIGUE <babsolune@phpboost.com>
- * @version     PHPBoost 6.1 - last update: 2024 06 12
+ * @version     PHPBoost 6.1 - last update: 2026 12 08
  * @since       PHPBoost 6.0 - 2024 06 12
 */
 
@@ -18,7 +18,7 @@ class ScmCategory extends Category
 		$this->set_additional_property('thumbnail', FormFieldThumbnail::DEFAULT_VALUE);
 	}
 
-	protected function set_additional_attributes_list()
+	protected function set_additional_attributes_list(): void
 	{
 		$this->add_additional_attribute('description', ['type' => 'text', 'length' => 65000]);
 		$this->add_additional_attribute('thumbnail',
@@ -36,20 +36,22 @@ class ScmCategory extends Category
 		]);
 	}
 
-	public function get_description()
+	public function get_description(): string
 	{
-		return $this->get_additional_property('description');
+		return (string) $this->get_additional_property('description');
 	}
 
-	public function get_thumbnail()
+	public function get_thumbnail(): Url
 	{
 		if (!$this->get_additional_property('thumbnail') instanceof Url)
+        {
 			return new Url($this->get_additional_property('thumbnail') == FormFieldThumbnail::DEFAULT_VALUE ? FormFieldThumbnail::get_default_thumbnail_url(self::THUMBNAIL_URL) : $this->get_additional_property('thumbnail'));
+        }
 
 		return $this->get_additional_property('thumbnail');
 	}
 
-	protected function set_additional_properties(array $properties)
+	protected function set_additional_properties(array $properties): void
 	{
 		parent::set_additional_properties($properties);
 	}

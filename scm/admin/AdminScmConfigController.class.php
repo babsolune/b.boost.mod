@@ -9,7 +9,7 @@
 
 class AdminScmConfigController extends DefaultAdminModuleController
 {
-	public function execute(HTTPRequestCustom $request)
+	public function execute(HTTPRequestCustom $request): mixed
 	{
 		$this->build_form();
 
@@ -24,7 +24,7 @@ class AdminScmConfigController extends DefaultAdminModuleController
 		return new DefaultAdminDisplayResponse($this->view);
 	}
 
-	private function build_form()
+	private function build_form(): void
 	{
 		$form = new HTMLForm(self::class);
         $form->set_css_class('config-form');
@@ -93,17 +93,25 @@ class AdminScmConfigController extends DefaultAdminModuleController
 		$this->form = $form;
 	}
 
-	private function save()
+	private function save(): void
 	{
 		if ($this->form->get_value('left_column_disabled'))
+        {
 			$this->config->disable_left_column();
+        }
 		else
+        {
 			$this->config->enable_left_column();
+        }
 
 		if ($this->form->get_value('right_column_disabled'))
+        {
 			$this->config->disable_right_column();
+        }
 		else
+        {
 			$this->config->enable_right_column();
+        }
 
 		$this->config->set_homepage($this->form->get_value('homepage')->get_raw_value());
         $this->config->set_current_games($this->form->get_value('current_games'));

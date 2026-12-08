@@ -814,6 +814,7 @@ th.bgc-sub a {
 
 .cell-game .game-score {
     text-align: center;
+    white-space: nowrap ;
 }
 
 .cell-game .game-separator {

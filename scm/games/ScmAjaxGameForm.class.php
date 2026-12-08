@@ -3,24 +3,21 @@
  * @copyright   &copy; 2005-2026 PHPBoost
  * @license     https://www.gnu.org/licenses/gpl-3.0.html GNU/GPL-3.0
  * @author      Sebastien LARTIGUE <babsolune@phpboost.com>
- * @version     PHPBoost 6.1 - last update: 2026 07 02
+ * @version     PHPBoost 6.1 - last update: 2026 12 08
  * @since       PHPBoost 6.0 - 2024 06 12
 */
 
 class ScmAjaxGameForm extends AbstractController
 {
-    private $form;
-    private $submit_button;
+    private ScmParams $params;
+    private ScmGame $game;
+    private int $event_id;
+    private string $game_type;
+    private int $game_cluster;
+    private int $game_round;
+    private int $game_order;
 
-    private $params;
-    private $game;
-    private $event_id;
-    private $game_type;
-    private $game_cluster;
-    private $game_round;
-    private $game_order;
-
-    public function execute(HTTPRequestCustom $request)
+    public function execute(HTTPRequestCustom $request): ?JSONResponse
 	{
         AppContext::get_session()->csrf_get_protect();
         $this->init($request);
@@ -34,11 +31,13 @@ class ScmAjaxGameForm extends AbstractController
                 AND game_type = "' . $this->game_type . '"
                 AND game_cluster = "' . $this->game_cluster . '"
                 AND game_round = "' . $this->game_round . '"
-                AND game_order = "' . $this->game_order . '"'
+                AND game_order = "' . $this->game_order . '"
+                '
             );
             $response = [];
 
-            while ($row = $result->fetch()) {
+            while ($row = $result->fetch())
+            {
                 $date = new DateTime('@' . $row['game_date']);
                 $date->setTimezone(new DateTimeZone(GeneralConfig::load()->get_site_timezone()));
                 $response[] = [
@@ -67,40 +66,51 @@ class ScmAjaxGameForm extends AbstractController
             $date = new Date($request->get_value('date'));
             $item->set_game_date($date);
             if ($this->get_params($this->event_id)->get_display_playgrounds())
+            {
                 $item->set_game_playground($request->get_poststring('playground', ''));
+            }
             $item->set_game_home_id((int)$request->get_postint('home_id', ''));
-            $item->set_game_home_score($request->get_postint('home_score'));
+            $home_score = $request->get_poststring('home_score');
+            $item->set_game_home_score($home_score === '' ? '' : $request->get_postint('home_score'));
             if ($this->game_type == 'B' && $request->get_postint('home_pen', 0) && $request->get_postint('away_pen', 0))
             {
                 $item->set_game_home_pen($request->get_postint('home_pen', 0));
                 $item->set_game_away_pen($request->get_postint('away_pen', 0));
             }
-            $item->set_game_away_score($request->get_postint('away_score'));
+            $away_score = $request->get_poststring('away_score');
+            $item->set_game_away_score($away_score === '' ? '' : $request->get_postint('away_score'));
             $item->set_game_away_id((int)$request->get_postint('away_id'));
 
             ScmGameService::update_game($item, $item->get_id_game());
             return new JSONResponse($response);
         }
+        return null;
 	}
 
-	private function get_game($type, $cluster, $round, $order)
+	private function get_game(string $type, int $cluster, int $round, int $order): ScmGame
 	{
-        try {
+        try
+        {
             $this->game = ScmGameService::get_game($this->event_id, $type, $cluster, $round, $order);
-        } catch (RowNotFoundException $e) {
+        }
+        catch (RowNotFoundException $e)
+        {
             $error_controller = PHPBoostErrors::unexisting_page();
             DispatchManager::redirect($error_controller);
         }
 		return $this->game;
 	}
 
-    private function get_params($event_id)
+    private function get_params(int $event_id): ScmParams
 	{
         if (!empty($event_id))
         {
-            try {
+            try
+            {
                 $this->params = ScmParamsService::get_params($event_id);
-            } catch (RowNotFoundException $e) {
+            }
+            catch (RowNotFoundException $e)
+            {
                 $error_controller = PHPBoostErrors::unexisting_page();
                 DispatchManager::redirect($error_controller);
             }
@@ -108,7 +118,7 @@ class ScmAjaxGameForm extends AbstractController
 		return $this->params;
 	}
 
-    private function init(HTTPRequestCustom $request)
+    private function init(HTTPRequestCustom $request): void
     {
         $this->event_id = $request->get_postint('event_id', 0);
         $this->game_type    = $request->get_poststring('game_type');
@@ -117,7 +127,7 @@ class ScmAjaxGameForm extends AbstractController
         $this->game_order   = $request->get_postint('game_order');
     }
 
-    private function get_teams_list($event_id, $type, $cluster)
+    private function get_teams_list(int $event_id, string $type, int $cluster): array
     {
         if ($type == 'G')
         {
@@ -165,5 +175,4 @@ class ScmAjaxGameForm extends AbstractController
         }
     }
 }
-
 ?>

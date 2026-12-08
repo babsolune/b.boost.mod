@@ -3,20 +3,20 @@
  * @copyright   &copy; 2005-2026 PHPBoost
  * @license     https://www.gnu.org/licenses/gpl-3.0.html GNU/GPL-3.0
  * @author      Sebastien LARTIGUE <babsolune@phpboost.com>
- * @version     PHPBoost 6.1 - last update: 2024 06 12
+ * @version     PHPBoost 6.1 - last update: 2026 12 08
  * @since       PHPBoost 6.0 - 2024 06 12
 */
 
 class ScmClubController extends DefaultModuleController
 {
-    private $club;
+    private mixed $club = null;
 
-	protected function get_template_to_use()
+	protected function get_template_to_use(): FileTemplate
 	{
 		return new FileTemplate('scm/clubs/ScmClubController.tpl');
 	}
 
-	public function execute(HTTPRequestCustom $request)
+	public function execute(HTTPRequestCustom $request): SiteDisplayResponse
 	{
 		$this->build_view();
 		$this->build_colors_view();
@@ -26,7 +26,7 @@ class ScmClubController extends DefaultModuleController
 		return $this->generate_response();
 	}
 
-	private function build_view()
+	private function build_view(): void
 	{
 		$club = $this->get_club();
 
@@ -34,7 +34,7 @@ class ScmClubController extends DefaultModuleController
 	}
 
     /** Display colors of the club */
-	private function build_colors_view()
+	private function build_colors_view(): void
 	{
 		$colors = $this->get_club()->get_club_colors();
 		$colors_number = count($colors);
@@ -53,10 +53,9 @@ class ScmClubController extends DefaultModuleController
 	}
 
     /** Display the event list of the club */
-	private function build_event_view()
+	private function build_event_view(): void
 	{
 		$club = $this->get_club();
-        $now = new Date();
         $event_cache = ScmEventCache::load();
         $teams_list = ScmTeamCache::load()->get_teams();
         $clubs = ScmClubCache::load()->get_clubs();
@@ -74,7 +73,9 @@ class ScmClubController extends DefaultModuleController
         foreach ($teams_list as $team)
         {
             if (in_array($team['team_club_id'], $clubs_family))
+            {
                 $seasons[$team['season_id']][$team['id_category']][] = $team;
+            }
         }
         ksort($seasons);
 
@@ -99,39 +100,41 @@ class ScmClubController extends DefaultModuleController
                         $event = $event_cache->get_event($team['team_event_id']);
                         $event = new ScmEvent();
                         $event->set_properties($event_cache->get_event($team['team_event_id']));
-                        $this->view->assign_block_vars('seasons.categories.events', array_merge($event->get_template_vars(),
-                            [
-                                'CLUB_NAME' => ScmClubCache::load()->get_club_name($team['team_club_id'])
-                            ]
-                        ));
+                        $this->view->assign_block_vars('seasons.categories.events', array_merge($event->get_template_vars(), [
+                            'CLUB_NAME' => ScmClubCache::load()->get_club_name($team['team_club_id'])
+                        ]));
                     }
                 }
             }
         }
-		// $this->view->put_all($club->get_template_vars());
 	}
 
-	private function get_club()
+	private function get_club(): ScmClub
 	{
 		if ($this->club === null)
 		{
 			$id = AppContext::get_request()->get_getint('club_id', 0);
 			if (!empty($id))
 			{
-				try {
+				try
+                {
 					$this->club = ScmClubService::get_club($id);
-				} catch (RowNotFoundException $e) {
+				}
+                catch (RowNotFoundException $e)
+                {
 					$error_controller = PHPBoostErrors::unexisting_page();
 					DispatchManager::redirect($error_controller);
 				}
 			}
 			else
+            {
 				$this->club = new ScmClub();
+            }
 		}
 		return $this->club;
 	}
 
-	private function check_authorizations()
+	private function check_authorizations(): void
 	{
 		if (!ScmAuthorizationsService::check_authorizations()->read())
         {
@@ -140,7 +143,7 @@ class ScmClubController extends DefaultModuleController
         }
 	}
 
-	private function generate_response()
+	private function generate_response(): SiteDisplayResponse
 	{
 		$club = $this->get_club();
         $cache = ScmClubCache::load();

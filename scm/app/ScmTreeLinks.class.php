@@ -3,13 +3,13 @@
  * @copyright   &copy; 2005-2026 PHPBoost
  * @license     https://www.gnu.org/licenses/gpl-3.0.html GNU/GPL-3.0
  * @author      Sebastien LARTIGUE <babsolune@phpboost.com>
- * @version     PHPBoost 6.1 - last update: 2024 06 12
+ * @version     PHPBoost 6.1 - last update: 2026 12 08
  * @since       PHPBoost 6.0 - 2024 06 12
 */
 
 class ScmTreeLinks implements ModuleTreeLinksExtensionPoint
 {
-    public function get_actions_tree_links()
+    public function get_actions_tree_links(): ModuleTreeLinks
     {
         $module_id = 'scm';
         $config = ScmConfig::load();
@@ -28,7 +28,8 @@ class ScmTreeLinks implements ModuleTreeLinksExtensionPoint
                 $categories->add_sub_link(new ModuleLink($lang['scm.categories.list'], ScmUrlBuilder::display_category(0, 'root'), $config->get_homepage() !== ScmConfig::CATEGORIES && ScmAuthorizationsService::check_authorizations()->read()));
             $tree->add_link($categories);
         }
-        else {
+        else
+        {
             $tree->add_link(new ModuleLink($lang['category.categories'], ScmUrlBuilder::display_category(0, 'root'), $config->get_homepage() !== ScmConfig::CATEGORIES && ScmAuthorizationsService::check_authorizations()->read()));
         }
 
@@ -40,7 +41,8 @@ class ScmTreeLinks implements ModuleTreeLinksExtensionPoint
                 $club->add_sub_link(new ModuleLink($lang['scm.clubs.list'], ScmUrlBuilder::display_clubs(), ScmAuthorizationsService::check_authorizations()->manage_clubs()));
             $tree->add_link($club);
         }
-        else {
+        else
+        {
             $tree->add_link(new ModuleLink($lang['scm.clubs'], ScmUrlBuilder::display_clubs(), ScmAuthorizationsService::check_authorizations()->read()));
         }
 
@@ -65,7 +67,8 @@ class ScmTreeLinks implements ModuleTreeLinksExtensionPoint
                 $season->add_sub_link(new ModuleLink($lang['scm.season.list'], ScmUrlBuilder::season_list()));
             $tree->add_link($season);
         }
-        else {
+        else
+        {
             $tree->add_link(new ModuleLink($lang['scm.season.list'], ScmUrlBuilder::season_list()));
         }
 
@@ -81,12 +84,14 @@ class ScmTreeLinks implements ModuleTreeLinksExtensionPoint
         $tree->add_link(new ModuleLink($lang['scm.games.late.list'], ScmUrlBuilder::late_games(), ScmAuthorizationsService::check_authorizations()->moderation(), 'bgc warning'));
 
         if (ModulesManager::get_module($module_id)->get_configuration()->get_documentation())
+        {
             $tree->add_link(new ModuleLink($lang['form.documentation'], ModulesManager::get_module('scm')->get_configuration()->get_documentation(), ScmAuthorizationsService::check_authorizations()->moderation()));
+        }
 
         return $tree;
     }
 
-    private static function current_event_list($master_item)
+    private static function current_event_list(mixed $master_item): array
     {
         $events = ScmEventService::get_running_events();
         usort($events, function($a, $b) {

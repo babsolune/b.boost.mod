@@ -3,19 +3,19 @@
  * @copyright   &copy; 2005-2026 PHPBoost
  * @license     https://www.gnu.org/licenses/gpl-3.0.html GNU/GPL-3.0
  * @author      Sebastien LARTIGUE <babsolune@phpboost.com>
- * @version     PHPBoost 6.1 - last update: 2024 06 12
+ * @version     PHPBoost 6.1 - last update: 2026 12 08
  * @since       PHPBoost 6.0 - 2024 06 12
 */
 
 class ScmPracticeGamesFormController extends DefaultModuleController
 {
-    private $event;
-    private $params;
-    private $game;
-    private $games;
-    private $return_games;
+    private ScmEvent $event;
+    private ScmParams $params;
+    private ScmGame $game;
+    private array $games;
+    private bool $return_games;
 
-	public function execute(HTTPRequestCustom $request)
+	public function execute(HTTPRequestCustom $request): SiteDisplayResponse
 	{
         $this->init();
 		$this->check_authorizations();
@@ -35,13 +35,13 @@ class ScmPracticeGamesFormController extends DefaultModuleController
 		return $this->generate_response($this->view);
 	}
 
-    private function init()
+    private function init(): void
     {
         $this->games = ScmGameService::get_games($this->event_id());
         $this->return_games = $this->get_event()->get_event_game_type() == ScmEvent::RETURN_GAMES;
     }
 
-	private function build_form()
+	private function build_form(): void
 	{
         $form = new HTMLForm(self::class);
         $form->set_css_class('floating-submit');
@@ -64,7 +64,9 @@ class ScmPracticeGamesFormController extends DefaultModuleController
 
             $empty_teams = '';
             if ($this->get_game('P', $cluster, $round, $order)->get_game_home_empty())
+            {
                 $empty_teams = ' - ' . $this->get_game('P', $cluster, $round, $order)->get_game_home_empty() . '|' . $this->get_game('P', $cluster, $round, $order)->get_game_away_empty();
+            }
             $game_number     = '<strong>P' . $cluster . $round . $order . '</strong>' . $empty_teams;
             $game_date       = $this->get_game('P', $cluster, $round, $order)->get_game_date();
             $game_playground = $this->get_game('P', $cluster, $round, $order)->get_game_playground();
@@ -77,15 +79,18 @@ class ScmPracticeGamesFormController extends DefaultModuleController
                 ($game->get_game_home_off_bonus() ||
                 $game->get_game_home_def_bonus() ||
                 $game->get_game_away_off_bonus() ||
-                $game->get_game_away_def_bonus()) ? ' ' . $this->lang['scm.bonus.param'] 
-                : '';
+                $game->get_game_away_def_bonus())
+                    ? ' ' . $this->lang['scm.bonus.param']
+                    : '';
             $c_has_details = ScmGameService::has_details($this->event_id(), 'P', $cluster, $round, $order);
             $details_class = $c_has_details ? ' success' : '';
 
             if ($this->return_games && $order == 1 && $round != 1)
+            {
                 $fieldset->add_field(new FormFieldSpacer('first_leg_' . $field, $this->lang['scm.first.leg'],
                     ['class' => 'bgc notice align-center']
                 ));
+            }
             $fieldset->add_field(new FormFieldFree('game_number_' . $field, '', $game_number . $bonus,
                 ['class' => 'label-top game-name small text-italic form-P-' . $field]
             ));
@@ -118,16 +123,20 @@ class ScmPracticeGamesFormController extends DefaultModuleController
                 ['class' => 'label-top game-status portable-full']
             ));
             if($this->get_params()->get_display_playgrounds())
+            {
                 $fieldset->add_field(new FormFieldTextEditor('game_playground_' . $field, '', $game_playground,
                     ['class' => 'game-playground', 'placeholder' => $this->lang['scm.field']]
                 ));
+            }
             $fieldset->add_field(new FormFieldSpacer('separator_' . $field, '<hr />',
                 ['class' => 'game-hr']
             ));
             if ($this->return_games && $order == ($games_number / 2) + 1)
+            {
                 $fieldset->add_field(new FormFieldSpacer('winner_second_leg_' . $field, $this->lang['scm.second.leg'],
                     ['class' => 'bgc notice align-center']
                 ));
+            }
         }
 
         $this->submit_button = new FormButtonDefaultSubmit();
@@ -136,7 +145,7 @@ class ScmPracticeGamesFormController extends DefaultModuleController
 		$this->form = $form;
 	}
 
-	private function save()
+	private function save(): void
 	{
         foreach($this->games as $game)
         {
@@ -148,7 +157,9 @@ class ScmPracticeGamesFormController extends DefaultModuleController
 
             $item->set_game_date($this->form->get_value('game_date_' . $field));
             if($this->get_params()->get_display_playgrounds())
+            {
                 $item->set_game_playground($this->form->get_value('game_playground_' . $field));
+            }
             $item->set_game_home_id((int)$this->form->get_value('home_team_' . $field)->get_raw_value());
             $item->set_game_home_score($this->form->get_value('home_score_' . $field));
             $item->set_game_home_pen($this->form->get_value('home_pen_' . $field));
@@ -163,35 +174,41 @@ class ScmPracticeGamesFormController extends DefaultModuleController
 		ScmEventService::clear_cache();
 	}
 
-	private function get_game($type, $cluster, $round, $order)
+	private function get_game(string $type, int $cluster, int $round, int $order): ScmGame
 	{
-        try {
+        try
+        {
             $this->game = ScmGameService::get_game($this->event_id(), $type, $cluster, $round, $order);
-        } catch (RowNotFoundException $e) {
+        }
+        catch (RowNotFoundException $e)
+        {
             $error_controller = PHPBoostErrors::unexisting_page();
             DispatchManager::redirect($error_controller);
         }
 		return $this->game;
 	}
 
-	private function get_event()
+	private function get_event(): ScmEvent
 	{
 		$id = AppContext::get_request()->get_getint('event_id', 0);
-		try {
+		try
+        {
             $this->event = ScmEventService::get_event($id);
-        } catch (RowNotFoundException $e) {
+        }
+        catch (RowNotFoundException $e)
+        {
             $error_controller = PHPBoostErrors::unexisting_page();
             DispatchManager::redirect($error_controller);
         }
 		return $this->event;
 	}
 
-    private function event_id()
+    private function event_id(): int
     {
         return $this->get_event()->get_id();
     }
 
-    private function get_teams_list()
+    private function get_teams_list(): array
     {
         $options = [];
         $clubs = ScmClubCache::load();
@@ -204,14 +221,17 @@ class ScmPracticeGamesFormController extends DefaultModuleController
 		return $options;
     }
 
-    private function get_params()
+    private function get_params(): ScmParams
 	{
         $id = AppContext::get_request()->get_getint('event_id', 0);
         if (!empty($id))
         {
-            try {
+            try
+            {
                 $this->params = ScmParamsService::get_params($id);
-            } catch (RowNotFoundException $e) {
+            }
+            catch (RowNotFoundException $e)
+            {
                 $error_controller = PHPBoostErrors::unexisting_page();
                 DispatchManager::redirect($error_controller);
             }
@@ -219,7 +239,7 @@ class ScmPracticeGamesFormController extends DefaultModuleController
 		return $this->params;
 	}
 
-	protected function get_template_string_content()
+	protected function get_template_string_content(): string
 	{
 		return '
             # INCLUDE MESSAGE_HELPER #
@@ -228,7 +248,7 @@ class ScmPracticeGamesFormController extends DefaultModuleController
         ';
 	}
 
-	private function check_authorizations()
+	private function check_authorizations(): void
 	{
 		if (!$this->get_event()->is_authorized_to_manage_events())
         {
@@ -243,7 +263,7 @@ class ScmPracticeGamesFormController extends DefaultModuleController
 		}
 	}
 
-	private function generate_response(View $view)
+	private function generate_response(View $view): SiteDisplayResponse
 	{
 		$event = $this->get_event();
         $category = $event->get_category();
@@ -253,7 +273,9 @@ class ScmPracticeGamesFormController extends DefaultModuleController
 		$graphical_environment = $response->get_graphical_environment();
 
 		if (!AppContext::get_session()->location_id_already_exists($location_id))
+        {
             $graphical_environment->set_location_id($location_id);
+        }
 
         $graphical_environment->set_page_title($this->lang['scm.games.management'], $event->get_event_name() . ($category->get_id() != Category::ROOT_CATEGORY ? ' - ' . $category->get_name() : '') . ' - ' . $this->lang['scm.module.title'] . ' - ' . GeneralConfig::load()->get_site_name());
         $graphical_environment->get_seo_meta_data()->set_description($this->lang['scm.games.management']);
@@ -265,11 +287,15 @@ class ScmPracticeGamesFormController extends DefaultModuleController
         foreach ($categories as $id => $category)
         {
             if ($category->get_id() != Category::ROOT_CATEGORY)
+            {
                 $breadcrumb->add($category->get_name(), ScmUrlBuilder::display_category($category->get_id(), $category->get_rewrited_name()));
+            }
         }
         if ($event->get_is_sub())
+        {
             $breadcrumb->add(ScmEventService::get_master_name($event->get_id()), ScmEventService::get_master_url($event->get_id()));
-		$breadcrumb->add($event->get_is_sub() ? ScmDivisionService::get_division($event->get_division_id())->get_division_name() : $event->get_event_name(), ScmUrlBuilder::event_home($event->get_id(), $event->get_event_slug(), AppContext::get_request()->get_getint('cluster', 0)));
+        }
+		$breadcrumb->add($event->get_is_sub() ? ScmDivisionService::get_division($event->get_division_id())->get_division_name() : $event->get_event_name(), ScmUrlBuilder::event_home($event->get_id(), $event->get_event_slug()));
 		$breadcrumb->add($this->lang['scm.games.management'], ScmUrlBuilder::edit_practice_games($event->get_id(), $event->get_event_slug()));
 
 		return $response;

@@ -3,16 +3,16 @@
  * @copyright   &copy; 2005-2026 PHPBoost
  * @license     https://www.gnu.org/licenses/gpl-3.0.html GNU/GPL-3.0
  * @author      Sebastien LARTIGUE <babsolune@phpboost.com>
- * @version     PHPBoost 6.1 - last update: 2024 06 12
+ * @version     PHPBoost 6.1 - last update: 2026 12 08
  * @since       PHPBoost 6.0 - 2024 06 12
 */
 
 class ScmDivisionFormController extends DefaultModuleController
 {
-	private $division;
-	private $is_new_division;
+	private ?ScmDivision $division = null;
+	private bool $is_new_division = false;
 
-	public function execute(HTTPRequestCustom $request)
+	public function execute(HTTPRequestCustom $request): SiteDisplayResponse
 	{
 		$this->check_authorizations();
 
@@ -29,7 +29,7 @@ class ScmDivisionFormController extends DefaultModuleController
 		return $this->generate_response($this->view);
 	}
 
-	private function build_form(HTTPRequestCustom $request)
+	private function build_form(HTTPRequestCustom $request): void
 	{
 		$form = new HTMLForm(self::class);
 		$form->set_layout_title($this->get_division()->get_id_division() === null ? $this->lang['scm.add.division'] : ($this->lang['scm.edit.division']));
@@ -50,16 +50,19 @@ class ScmDivisionFormController extends DefaultModuleController
 		$this->form = $form;
 	}
 
-	private function get_division()
+	private function get_division(): ScmDivision
 	{
 		if ($this->division === null)
 		{
 			$id = AppContext::get_request()->get_getint('id', 0);
 			if (!empty($id))
 			{
-				try {
+				try
+                {
 					$this->division = ScmDivisionService::get_division($id);
-				} catch (RowNotFoundException $e) {
+				}
+                catch (RowNotFoundException $e)
+                {
 					$error_controller = PHPBoostErrors::unexisting_page();
 					DispatchManager::redirect($error_controller);
 				}
@@ -74,7 +77,7 @@ class ScmDivisionFormController extends DefaultModuleController
 		return $this->division;
 	}
 
-	private function check_authorizations()
+	private function check_authorizations(): void
 	{
 		$division = $this->get_division();
 
@@ -101,7 +104,7 @@ class ScmDivisionFormController extends DefaultModuleController
 		}
 	}
 
-	private function save()
+	private function save(): void
 	{
 		$division = $this->get_division();
 
@@ -120,17 +123,19 @@ class ScmDivisionFormController extends DefaultModuleController
 		ScmEventService::clear_cache();
 	}
 
-	private function redirect()
+	private function redirect(): void
 	{
-		$division = $this->get_division();
-
-        if ($this->is_new_division)
+		if ($this->is_new_division)
+        {
             AppContext::get_response()->redirect(ScmUrlBuilder::manage_divisions());
+        }
         else
+        {
             AppContext::get_response()->redirect(($this->form->get_value('referrer') ? $this->form->get_value('referrer') : ScmUrlBuilder::manage_divisions()));
+        }
 	}
 
-	private function generate_response(View $view)
+	private function generate_response(View $view): SiteDisplayResponse
 	{
 		$division = $this->get_division();
 
@@ -154,7 +159,9 @@ class ScmDivisionFormController extends DefaultModuleController
 		else
 		{
 			if (!AppContext::get_session()->location_id_already_exists($location_id))
+            {
 				$graphical_environment->set_location_id($location_id);
+            }
 
 			$graphical_environment->set_page_title($this->lang['scm.edit.division'], $this->lang['scm.module.title']);
 			$graphical_environment->get_seo_meta_data()->set_description($this->lang['scm.edit.division']);

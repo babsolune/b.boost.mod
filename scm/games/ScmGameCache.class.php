@@ -3,26 +3,25 @@
  * @copyright   &copy; 2005-2026 PHPBoost
  * @license     https://www.gnu.org/licenses/gpl-3.0.html GNU/GPL-3.0
  * @author      Sebastien LARTIGUE <babsolune@phpboost.com>
- * @version     PHPBoost 6.1 - last update: 2024 06 12
+ * @version     PHPBoost 6.1 - last update: 2026 12 08
  * @since       PHPBoost 6.0 - 2024 06 12
 */
 
 class ScmGameCache implements CacheData
 {
-	private $games = [];
+	private array $games = [];
 
-	/**
-	 * {@inheritdoc}
-	 */
-	public function synchronize()
+	public function synchronize(): void
 	{
 		$this->games = [];
         $now = new Date();
-		$result = PersistenceContext::get_querier()->select('SELECT game.*, event.*
+		$result = PersistenceContext::get_querier()->select('
+            SELECT game.*, event.*
 			FROM ' . ScmSetup::$scm_game_table . ' game
             LEFT JOIN ' . ScmSetup::$scm_event_table . ' event ON event.id = game.game_event_id
             WHERE (event.published = 1 OR (event.published = 2 AND event.publishing_start_date < :timestamp_now AND (event.publishing_end_date > :timestamp_now OR event.publishing_end_date = 0)))
-			ORDER BY game.id_game', [
+			ORDER BY game.id_game
+            ', [
                 'timestamp_now' => $now->get_timestamp()
             ]
 		);
@@ -44,7 +43,7 @@ class ScmGameCache implements CacheData
 		return array_key_exists($id, $this->games);
 	}
 
-	public function get_game(int $id)
+	public function get_game(int $id): mixed
 	{
 		if ($this->game_exists($id))
 		{
@@ -60,9 +59,9 @@ class ScmGameCache implements CacheData
 
 	/**
 	 * Loads and returns the scm cached data.
-	 * @return ScmCache The cached data
+	 * @return ScmGameCache The cached data
 	 */
-	public static function load()
+	public static function load(): self
 	{
 		return CacheManager::load(self::class, 'scm', 'games');
 	}
@@ -70,7 +69,7 @@ class ScmGameCache implements CacheData
 	/**
 	 * Invalidates the current scm cached data.
 	 */
-	public static function invalidate()
+	public static function invalidate(): void
 	{
 		CacheManager::invalidate('scm', 'games');
 	}

@@ -3,20 +3,20 @@
  * @copyright   &copy; 2005-2026 PHPBoost
  * @license     https://www.gnu.org/licenses/gpl-3.0.html GNU/GPL-3.0
  * @author      Sebastien LARTIGUE <babsolune@phpboost.com>
- * @version     PHPBoost 6.1 - last update: 2024 06 12
+ * @version     PHPBoost 6.1 - last update: 2026 12 08
  * @since       PHPBoost 6.0 - 2024 06 12
 */
 
 class ScmDaysCalendarController extends DefaultModuleController
 {
-    private $event;
+    private ?ScmEvent $event = null;
 
     protected function get_template_to_use() : FileTemplate
 	{
 		return new FileTemplate('scm/content/ScmDaysCalendarController.tpl');
 	}
 
-	public function execute(HTTPRequestCustom $request)
+	public function execute(HTTPRequestCustom $request): SiteDisplayResponse
 	{
 		$this->build_view();
 		$this->check_authorizations();
@@ -24,9 +24,8 @@ class ScmDaysCalendarController extends DefaultModuleController
 		return $this->generate_response();
 	}
 
-	private function build_view()
+	private function build_view(): void
 	{
-        $now = new Date();
         $games = ScmGameService::get_games($this->event_id());
         $this->view->put_all([
             'C_ONE_DAY'   => $this->get_event()->get_oneday(),
@@ -49,7 +48,7 @@ class ScmDaysCalendarController extends DefaultModuleController
         }
 	}
 
-	private function get_event()
+	private function get_event(): ScmEvent
 	{
 		if ($this->event === null)
 		{
@@ -64,53 +63,56 @@ class ScmDaysCalendarController extends DefaultModuleController
 				}
 			}
 			else
+            {
 				$this->event = new ScmEvent();
+            }
 		}
 		return $this->event;
 	}
 
-    private function event_id()
+    private function event_id(): int
     {
         return $this->get_event()->get_id();
     }
 
-	private function check_authorizations()
+	private function check_authorizations(): void
 	{
 		$event = $this->get_event();
 
 		$current_user = AppContext::get_current_user();
 		$not_authorized = !ScmAuthorizationsService::check_authorizations($event->get_id_category())->moderation() && !ScmAuthorizationsService::check_authorizations($event->get_id_category())->write() && !ScmAuthorizationsService::check_authorizations($event->get_id_category())->read();
 
-		switch ($event->get_publishing_state()) {
+		switch ($event->get_publishing_state())
+        {
 			case ScmEvent::PUBLISHED:
 				if (!ScmAuthorizationsService::check_authorizations($event->get_id_category())->read())
 				{
 					$error_controller = PHPBoostErrors::user_not_authorized();
 					DispatchManager::redirect($error_controller);
 				}
-			break;
+                break;
 			case ScmEvent::NOT_PUBLISHED:
 				if ($not_authorized || ($current_user->get_id() == User::VISITOR_LEVEL))
 				{
 					$error_controller = PHPBoostErrors::user_not_authorized();
 					DispatchManager::redirect($error_controller);
 				}
-			break;
+                break;
 			case ScmEvent::DEFERRED_PUBLICATION:
 				if (!$event->is_published() && ($not_authorized || ($current_user->get_id() == User::VISITOR_LEVEL)))
 				{
 					$error_controller = PHPBoostErrors::user_not_authorized();
 					DispatchManager::redirect($error_controller);
 				}
-			break;
+                break;
 			default:
 				$error_controller = PHPBoostErrors::unexisting_page();
 				DispatchManager::redirect($error_controller);
-			break;
+                break;
 		}
 	}
 
-	private function generate_response()
+	private function generate_response(): SiteDisplayResponse
 	{
 		$event = $this->get_event();
 		$category = $event->get_category();
@@ -127,10 +129,14 @@ class ScmDaysCalendarController extends DefaultModuleController
 		foreach ($categories as $id => $category)
 		{
 			if ($category->get_id() != Category::ROOT_CATEGORY)
+            {
 				$breadcrumb->add($category->get_name(), ScmUrlBuilder::display_category($category->get_id(), $category->get_rewrited_name()));
+            }
 		}
         if ($event->get_is_sub())
+        {
             $breadcrumb->add(ScmEventService::get_master_name($event->get_id()), ScmEventService::get_master_url($event->get_id()));
+        }
 		$breadcrumb->add($event->get_is_sub() ? ScmDivisionService::get_division($event->get_division_id())->get_division_name() : $event->get_event_name(), ScmUrlBuilder::event_home($event->get_id(), $event->get_event_slug()));
 		$breadcrumb->add($this->lang['scm.calendar.full'], ScmUrlBuilder::display_groups_rounds($event->get_id(), $event->get_event_slug()));
 

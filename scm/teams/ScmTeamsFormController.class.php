@@ -9,9 +9,9 @@
 
 class ScmTeamsFormController extends DefaultModuleController
 {
-    private $event;
+    private ?ScmEvent $event = null;
 
-	public function execute(HTTPRequestCustom $request)
+	public function execute(HTTPRequestCustom $request): SiteDisplayResponse
 	{
 		$this->check_authorizations();
 
@@ -25,12 +25,18 @@ class ScmTeamsFormController extends DefaultModuleController
             if ($this->event->get_event_type() == ScmEvent::TOURNAMENT || $this->event->get_event_type() == ScmEvent::CUP)
             {
                 if (is_numeric($teams_number) && $teams_number % 2 == 0)
+                {
                     $this->view->put('MESSAGE_HELPER', MessageHelper::display(StringVars::replace_vars($this->lang['scm.warning.add.teams'], ['teams_number' => $teams_number, 'event_name' => $event_name]), MessageHelper::SUCCESS, 4));
+                }
                 else
+                {
                     $this->view->put('MESSAGE_HELPER', MessageHelper::display(StringVars::replace_vars($this->lang['scm.warning.add.teams.odd'], ['teams_number' => $teams_number, 'event_name' => $event_name]), MessageHelper::SUCCESS, 10));
+                }
             }
             else
+            {
                 $this->view->put('MESSAGE_HELPER', MessageHelper::display(StringVars::replace_vars($this->lang['scm.warning.add.teams'], ['teams_number' => $teams_number, 'event_name' => $event_name]), MessageHelper::SUCCESS, 4));
+            }
         }
 
         $this->view->put_all([
@@ -42,7 +48,7 @@ class ScmTeamsFormController extends DefaultModuleController
 		return $this->generate_response($this->view);
 	}
 
-	private function build_form()
+	private function build_form(): void
 	{
 		$form = new HTMLForm(self::class);
         $form->set_css_class('teams-checkbox floating-submit');
@@ -61,7 +67,7 @@ class ScmTeamsFormController extends DefaultModuleController
                 // Select all checkboxes
                 let checkboxes = document.querySelectorAll("input[type=checkbox]");
                 // Add span to display the counter
-                let target = document.getElementById("'. self::class.'_event");
+                let target = document.getElementById("' . $fieldset->get_html_id() . '");
                 let span = document.createElement("span");
                 span.classList.add("checkbox-counter");
                 target.prepend(span);
@@ -70,7 +76,8 @@ class ScmTeamsFormController extends DefaultModuleController
                 let checked_count = 0;
 
                 // Function to count checked checkboxes
-                function count_checked_checkboxes() {
+                function count_checked_checkboxes()
+                {
                     checked_count = document.querySelectorAll("input[type=checkbox]:checked").length;
                     const counter = checked_count > 1 ? checked_count + " ' . $this->lang['scm.selected.teams'] . '" : checked_count + " ' . $this->lang['scm.selected.team'] . '";
                     const span_target = document.querySelector(".checkbox-counter");
@@ -90,11 +97,17 @@ class ScmTeamsFormController extends DefaultModuleController
 
                 elements.forEach(el => {
                     const id = el.id;
-                    if (!id) return; // ignore elements without id
+                    if (!id)
+                    {
+                        return; // ignore elements without id
+                    }
 
-                    if (seen.has(id)) {
+                    if (seen.has(id))
+                    {
                         el.remove(); // double => removed from the DOM
-                    } else {
+                    }
+                    else
+                    {
                         seen.add(id); // first occurrence => kept and marked as seen
                     }
                 });
@@ -107,7 +120,10 @@ class ScmTeamsFormController extends DefaultModuleController
                     // Function to find the most precise parent for a checkbox
                     const findPreciseParent = (checkbox) => {
                         const checkboxSort = checkbox.getAttribute("data-sort");
-                        if (!checkboxSort) return null;
+                        if (!checkboxSort)
+                        {
+                            return null;
+                        }
 
                         // Extract the part after the first "_" (e.g., "fr_lfna_dordogne-perigord" from "1_fr_lfna_dordogne-perigord")
                         const parts = checkboxSort.split("_").slice(1);
@@ -116,7 +132,8 @@ class ScmTeamsFormController extends DefaultModuleController
                         // Search for the most precise parent that exists in the DOM
                         while (parentSort) {
                             const parentDetails = container.querySelector(`details[data-sort="${parentSort}"]`);
-                            if (parentDetails) {
+                            if (parentDetails)
+                            {
                                 return parentDetails;
                             }
                             // If the parent does not exist, go up one level (e.g., "checkbox-title_fr_lfna_dordogne-perigord" -> "checkbox-title_fr_lfna")
@@ -124,15 +141,17 @@ class ScmTeamsFormController extends DefaultModuleController
                             parentSort = parts.length ? `checkbox-title_${parts.join("_")}` : null;
                         }
 
-
                         return null;
                     };
 
-
                     // Function to check if an element is an ancestor of another
                     const isAncestor = (parent, child) => {
-                        while (child) {
-                            if (child === parent) return true;
+                        while (child)
+                        {
+                            if (child === parent)
+                            {
+                                return true;
+                            }
                             child = child.parentNode;
                         }
                         return false;
@@ -147,14 +166,16 @@ class ScmTeamsFormController extends DefaultModuleController
 
                         // Copy the data-sort attribute from the original element to the new details element
                         const sortValue = element.getAttribute("data-sort");
-                        if (sortValue) {
+                        if (sortValue)
+                        {
                             details.setAttribute("data-sort", sortValue);
                         }
 
                         const heading = element.querySelector("h2, h3, h4");
                         const summary = document.createElement("summary");
                         summary.classList.add("summary-title");
-                        if (heading) {
+                        if (heading)
+                        {
                             summary.appendChild(heading);
                         }
 
@@ -171,22 +192,31 @@ class ScmTeamsFormController extends DefaultModuleController
 
                     // Second pass: Nest all <details> elements in their respective parent containers
                     const allDetails = Array.from(container.querySelectorAll("details"));
-                    for (let i = allDetails.length - 1; i >= 0; i--) {
+                    for (let i = allDetails.length - 1; i >= 0; i--)
+                    {
                         const details = allDetails[i];
                         const sortValue = details.getAttribute("data-sort");
-                        if (!sortValue) continue;
+                        if (!sortValue)
+                        {
+                            continue;
+                        }
 
                         const sortParts = sortValue.split("_");
-                        if (sortParts.length <= 2) continue; // Skip root-level details (e.g., "checkbox-title_de")
+                        if (sortParts.length <= 2)
+                        {
+                            continue; // Skip root-level details (e.g., "checkbox-title_de")
+                        }
 
                         // For nested details like "checkbox-title_fr_lfna_dordogne-perigord"
                         // Find the parent by removing the last part of the sort value
                         const parentSortValue = `checkbox-title_${sortParts.slice(1, -1).join("_")}`;
                         const parentElement = container.querySelector(`details[data-sort="${parentSortValue}"]`);
 
-                        if (parentElement) {
+                        if (parentElement)
+                        {
                             const columnsDiv = parentElement.querySelector(".col-v-4");
-                            if (columnsDiv && !isAncestor(details, parentElement)) {
+                            if (columnsDiv && !isAncestor(details, parentElement))
+                            {
                                 parentElement.insertBefore(details, columnsDiv.nextSibling);
                             }
                         }
@@ -197,11 +227,15 @@ class ScmTeamsFormController extends DefaultModuleController
                     const checkboxesList = Array.from(container.querySelectorAll(".form-field-checkbox"));
                     checkboxesList.forEach(checkbox => {
                         const parentDetails = findPreciseParent(checkbox);
-                        if (!parentDetails) return;
+                        if (!parentDetails)
+                        {
+                            return;
+                        }
 
 
                         const columnsDiv = parentDetails.querySelector(".col-v-4");
-                        if (columnsDiv && !isAncestor(checkbox, columnsDiv)) {
+                        if (columnsDiv && !isAncestor(checkbox, columnsDiv))
+                        {
                             columnsDiv.appendChild(checkbox);
                         }
                     });
@@ -212,7 +246,7 @@ class ScmTeamsFormController extends DefaultModuleController
 		$this->form = $form;
 	}
 
-	private function save()
+	private function save(): void
 	{
         $team_list = [];
         // Add clubs in teams list
@@ -239,7 +273,7 @@ class ScmTeamsFormController extends DefaultModuleController
         ScmEventService::clear_cache();
 	}
 
-    private function get_clubs_list()
+    private function get_clubs_list(): array
     {
         $options = [];
         $cache = ScmClubCache::load();
@@ -252,7 +286,8 @@ class ScmTeamsFormController extends DefaultModuleController
 
         // 2. Sort remaining countries by their interpreted names
         $countriesWithNames = [];
-        foreach (array_keys($clubs) as $countryKey) {
+        foreach (array_keys($clubs) as $countryKey)
+        {
             $interpretedName = LangLoader::get_message($countryKey, 'countries');
             $countriesWithNames[$countryKey] = $interpretedName;
         }
@@ -260,35 +295,43 @@ class ScmTeamsFormController extends DefaultModuleController
 
         // 3. Rebuild $reordered_clubs in order: all → sorted countries → other
         $reordered_clubs = [];
-        if (!empty($allClubs)) {
+        if (!empty($allClubs))
+        {
             $reordered_clubs['all'] = $allClubs;
         }
 
-        foreach (array_keys($countriesWithNames) as $countryKey) {
+        foreach (array_keys($countriesWithNames) as $countryKey)
+        {
             $reordered_clubs[$countryKey] = $clubs[$countryKey];
         }
 
-        if (!empty($otherClubs)) {
+        if (!empty($otherClubs))
+        {
             $reordered_clubs['other'] = $otherClubs;
         }
 
         // 4. Iterate through $reordered_clubs to generate options
-        foreach ($reordered_clubs as $country => $countries) {
-            if ($country === 'all') {
+        foreach ($reordered_clubs as $country => $countries)
+        {
+            if ($country === 'all')
+            {
                 // Special case for 'all'
                 $options[] = new ScmFormFieldMultipleCheckboxOption(
                     'checkbox-title_root',
                     '<h2>' . $this->lang['scm.clubs.countries.team'] . '</h2>',
                     'checkbox-title_root',
                 );
-                foreach ($countries as $country_club) {
+                foreach ($countries as $country_club)
+                {
                     $options[] = new ScmFormFieldMultipleCheckboxOption(
                         $country_club['id_club'],
                         $country_club['club_name'],
                         $country_club['id_club'] . '_root',
                     );
                 }
-            } else {
+            }
+            else
+            {
                 $data = ScmClubService::get_district_data($countries['file']);
 
                 // Add country title
@@ -300,8 +343,10 @@ class ScmTeamsFormController extends DefaultModuleController
 
                 // 5. Sort leagues by their interpreted names
                 $leaguesWithNames = [];
-                foreach ($countries as $leagueKey => $leagues) {
-                    if ($leagueKey === 'file') {
+                foreach ($countries as $leagueKey => $leagues)
+                {
+                    if ($leagueKey === 'file')
+                    {
                         continue;
                     }
                     $leagueName = ScmClubService::get_league($data, $leagueKey);
@@ -310,7 +355,8 @@ class ScmTeamsFormController extends DefaultModuleController
                 asort($leaguesWithNames);
 
                 // 6. Iterate through sorted leagues
-                foreach (array_keys($leaguesWithNames) as $leagueKey) {
+                foreach (array_keys($leaguesWithNames) as $leagueKey)
+                {
                     $leagues = $countries[$leagueKey];
 
                     // Add league title
@@ -322,10 +368,13 @@ class ScmTeamsFormController extends DefaultModuleController
 
                     // 7. Sort districts by their interpreted names
                     $districtsWithNames = [];
-                    foreach ($leagues as $districtKey => $districts) {
-                        if (empty($districtKey)) {
+                    foreach ($leagues as $districtKey => $districts)
+                    {
+                        if (empty($districtKey))
+                        {
                             // Case where there are no districts
-                            foreach ($districts as $district_club) {
+                            foreach ($districts as $district_club)
+                            {
                                 $options[] = new ScmFormFieldMultipleCheckboxOption(
                                     $district_club['id_club'],
                                     $district_club['club_name'],
@@ -338,11 +387,13 @@ class ScmTeamsFormController extends DefaultModuleController
                         $districtsWithNames[$districtKey] = $districtName;
                     }
 
-                    if (!empty($districtsWithNames)) {
+                    if (!empty($districtsWithNames))
+                    {
                         asort($districtsWithNames);
 
                         // 8. Iterate through sorted districts
-                        foreach (array_keys($districtsWithNames) as $districtKey) {
+                        foreach (array_keys($districtsWithNames) as $districtKey)
+                        {
                             $districts = $leagues[$districtKey];
 
                             // Add district title
@@ -353,7 +404,8 @@ class ScmTeamsFormController extends DefaultModuleController
                             );
 
                             // Add clubs in the district
-                            foreach ($districts as $district_club) {
+                            foreach ($districts as $district_club)
+                            {
                                 $options[] = new ScmFormFieldMultipleCheckboxOption(
                                     $district_club['id_club'],
                                     $district_club['club_name'],
@@ -369,7 +421,7 @@ class ScmTeamsFormController extends DefaultModuleController
         return $options;
     }
 
-    private function get_teams_list()
+    private function get_teams_list(): array
     {
         $teams = [];
         foreach(ScmTeamService::get_teams($this->event_id()) as $team)
@@ -379,24 +431,27 @@ class ScmTeamsFormController extends DefaultModuleController
 		return $teams;
     }
 
-	private function get_event()
+	private function get_event(): ScmEvent
 	{
 		$id = AppContext::get_request()->get_getint('event_id', 0);
-		try {
+		try
+        {
             $this->event = ScmEventService::get_event($id);
-        } catch (RowNotFoundException $e) {
+        }
+        catch (RowNotFoundException $e)
+        {
             $error_controller = PHPBoostErrors::unexisting_page();
             DispatchManager::redirect($error_controller);
         }
 		return $this->event;
 	}
 
-    private function event_id()
+    private function event_id(): int
     {
         return $this->get_event()->get_id();
     }
 
-	private function check_authorizations()
+	private function check_authorizations(): void
 	{
 		if (!$this->get_event()->is_authorized_to_manage_events())
         {
@@ -411,7 +466,7 @@ class ScmTeamsFormController extends DefaultModuleController
 		}
 	}
 
-    private function get_team_ids()
+    private function get_team_ids(): array
     {
         $teams = ScmTeamService::get_teams($this->event_id());
         $team_ids = [];
@@ -422,7 +477,7 @@ class ScmTeamsFormController extends DefaultModuleController
         return $team_ids;
     }
 
-	protected function get_template_string_content()
+	protected function get_template_string_content(): string
 	{
 		return '
             # INCLUDE MESSAGE_HELPER #
@@ -432,7 +487,7 @@ class ScmTeamsFormController extends DefaultModuleController
         ';
 	}
 
-	private function generate_response(View $view)
+	private function generate_response(View $view): SiteDisplayResponse
 	{
 		$event = $this->get_event();
         $category = $event->get_category();
@@ -442,7 +497,9 @@ class ScmTeamsFormController extends DefaultModuleController
 		$graphical_environment = $response->get_graphical_environment();
 
 		if (!AppContext::get_session()->location_id_already_exists($location_id))
+        {
             $graphical_environment->set_location_id($location_id);
+        }
 
         $graphical_environment->set_page_title($this->lang['scm.teams.management'], $event->get_event_name() . ($category->get_id() != Category::ROOT_CATEGORY ? ' - ' . $category->get_name() : '') . ' - ' . $this->lang['scm.module.title'] . ' - ' . GeneralConfig::load()->get_site_name());
         $graphical_environment->get_seo_meta_data()->set_description($this->lang['scm.teams.management']);
@@ -454,10 +511,14 @@ class ScmTeamsFormController extends DefaultModuleController
 		foreach ($categories as $id => $category)
 		{
 			if ($category->get_id() != Category::ROOT_CATEGORY)
+            {
 				$breadcrumb->add($category->get_name(), ScmUrlBuilder::display_category($category->get_id(), $category->get_rewrited_name()));
+            }
 		}
         if ($event->get_is_sub())
+        {
             $breadcrumb->add(ScmEventService::get_master_name($event->get_id()), ScmEventService::get_master_url($event->get_id()));
+        }
 		$breadcrumb->add($event->get_is_sub() ? ScmDivisionService::get_division($event->get_division_id())->get_division_name() : $event->get_event_name(), ScmUrlBuilder::event_home($event->get_id(), $event->get_event_slug()));
 		$breadcrumb->add($this->lang['scm.teams.management'], ScmUrlBuilder::edit_teams($this->event_id(), $event->get_event_slug()));
 

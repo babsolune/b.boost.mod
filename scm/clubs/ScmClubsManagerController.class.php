@@ -3,16 +3,16 @@
  * @copyright   &copy; 2005-2026 PHPBoost
  * @license     https://www.gnu.org/licenses/gpl-3.0.html GNU/GPL-3.0
  * @author      Sebastien LARTIGUE <babsolune@phpboost.com>
- * @version     PHPBoost 6.1 - last update: 2024 06 12
+ * @version     PHPBoost 6.1 - last update: 2026 12 08
  * @since       PHPBoost 6.0 - 2024 06 12
 */
 
 class ScmClubsManagerController extends DefaultModuleController
 {
-	private $elements_number = 0;
-	private $ids = [];
+	private int $elements_number = 0;
+	private array $ids = [];
 
-	public function execute(HTTPRequestCustom $request)
+	public function execute(HTTPRequestCustom $request): SiteDisplayResponse
 	{
 		$this->check_authorizations();
 
@@ -23,7 +23,7 @@ class ScmClubsManagerController extends DefaultModuleController
 		return $this->generate_response();
 	}
 
-	private function build_table()
+	private function build_table(): int
 	{
 		$columns = [
 			new HTMLTableColumn($this->lang['scm.club.name'], 'club_name'),
@@ -64,21 +64,21 @@ class ScmClubsManagerController extends DefaultModuleController
 			$row = [
 				new HTMLTableRowCell(new SpanHTMLElement($club->get_club_name()), 'align-left'),
 				new HTMLTableRowCell(new LinkHTMLElement(ScmUrlBuilder::display_club($real_id, $club->get_club_slug()), $club->get_club_full_name()), 'align-left'),
-				new HTMLTableRowCell(
-                    $club->get_club_flag() ?
-                    new ImgHTMLElement(
+				new HTMLTableRowCell($club->get_club_flag()
+                    ? new ImgHTMLElement(
                         TPL_PATH_TO_ROOT . '/images/stats/countries/' . $club->get_club_flag() . '.png',
                         ['alt' => !empty($club->get_club_flag()) ? StringVars::replace_vars($this->lang['scm.club.logo.alt'], ['name' => $club->get_club_name()]) : ''], 
                         'logo-small'
-                    ) : ''
+                        )
+                    : ''
                 ),
-				new HTMLTableRowCell(
-                    $club->get_club_logo() ?
-                    new ImgHTMLElement(
+				new HTMLTableRowCell($club->get_club_logo()
+                    ? new ImgHTMLElement(
                         Url::to_rel($club->get_club_logo()),
                         ['alt' => !empty($club->get_club_logo()) ? StringVars::replace_vars($this->lang['scm.club.logo.alt'], ['name' => $club->get_club_name()]) : ''], 
                         'logo-small'
-                    ) : ''
+                        )
+                    : ''
                 ),
 				new HTMLTableRowCell($edit_link->display() . $delete_link->display(), 'controls')
             ];
@@ -92,7 +92,7 @@ class ScmClubsManagerController extends DefaultModuleController
 		return $table->get_page_number();
 	}
 
-	private function execute_multiple_delete_if_needed(HTTPRequestCustom $request)
+	private function execute_multiple_delete_if_needed(HTTPRequestCustom $request): void
     {
         if ($request->get_string('delete-selected-elements', false))
         {
@@ -114,7 +114,7 @@ class ScmClubsManagerController extends DefaultModuleController
         }
     }
 
-	private function check_authorizations()
+	private function check_authorizations(): void
 	{
 		if (!ScmAuthorizationsService::check_authorizations()->manage_clubs())
 		{
@@ -123,7 +123,7 @@ class ScmClubsManagerController extends DefaultModuleController
 		}
 	}
 
-	private function generate_response($page = 1)
+	private function generate_response(int|string $page = 1): SiteDisplayResponse
 	{
 		$response = new SiteDisplayResponse($this->view);
 

@@ -3,13 +3,13 @@
  * @copyright   &copy; 2005-2026 PHPBoost
  * @license     https://www.gnu.org/licenses/gpl-3.0.html GNU/GPL-3.0
  * @author      Sebastien LARTIGUE <babsolune@phpboost.com>
- * @version     PHPBoost 6.1 - last update: 2026 07 02
+ * @version     PHPBoost 6.1 - last update: 2026 12 08
  * @since       PHPBoost 6.0 - 2024 06 12
 */
 
 class ScmUrlBuilder
 {
-	private static $dispatcher = '/scm';
+	private static string $dispatcher = '/scm';
 
 	public static function configuration(): Url
 	{
@@ -17,7 +17,7 @@ class ScmUrlBuilder
 	}
 
 ################################ Categories
-	public static function display_category($id, $rewrited_name, $page = 1, $subcategories_page = 1): Url
+	public static function display_category(int $id, string $rewrited_name, int|string $page = 1, int|string $subcategories_page = 1): Url
 	{
         $category = $id . '-' . $rewrited_name . '/';
 		$page = $page !== 1 || $subcategories_page !== 1 ? $page . '/' : '';
@@ -31,18 +31,18 @@ class ScmUrlBuilder
 		return DispatchManager::get_url(self::$dispatcher, '/manage/');
 	}
 
-	public static function add($id_category = null): Url
+	public static function add(?int $id_category = null): Url
 	{
 		$id_category = !empty($id_category) ? $id_category . '/' : '';
 		return DispatchManager::get_url(self::$dispatcher, '/add/' . $id_category);
 	}
 
-	public static function edit($event_id, $event_slug): Url
+	public static function edit(int $event_id, string $event_slug): Url
 	{
 		return DispatchManager::get_url(self::$dispatcher, '/' . $event_id . '-' . $event_slug . '/edit/');
 	}
 
-	public static function delete($event_id): Url
+	public static function delete(int $event_id): Url
 	{
 		return DispatchManager::get_url(self::$dispatcher, '/' . $event_id . '/delete/?' . 'token=' . AppContext::get_session()->get_token());
 	}
@@ -78,7 +78,7 @@ class ScmUrlBuilder
 		return DispatchManager::get_url(self::$dispatcher, '/club/' . $club_id . '-' . $club_slug);
 	}
 
-	public static function visit_club($club_id): Url
+	public static function visit_club(int $club_id): Url
 	{
 		return DispatchManager::get_url(self::$dispatcher, '/club/visit/' . $club_id);
 	}
@@ -94,12 +94,12 @@ class ScmUrlBuilder
 		return DispatchManager::get_url(self::$dispatcher, '/season/add/');
 	}
 
-	public static function edit_season($id): Url
+	public static function edit_season(int $id): Url
 	{
 		return DispatchManager::get_url(self::$dispatcher, '/season/' . $id . '/edit/');
 	}
 
-	public static function delete_season($id): Url
+	public static function delete_season(int $id): Url
 	{
 		return DispatchManager::get_url(self::$dispatcher, '/season/' . $id . '/delete/?' . 'token=' . AppContext::get_session()->get_token());
 	}
@@ -120,43 +120,43 @@ class ScmUrlBuilder
 		return DispatchManager::get_url(self::$dispatcher, '/division/add/');
 	}
 
-	public static function edit_division($id): Url
+	public static function edit_division(int $id): Url
 	{
 		return DispatchManager::get_url(self::$dispatcher, '/division/' . $id . '/edit/');
 	}
 
-	public static function delete_division($id): Url
+	public static function delete_division(int $id): Url
 	{
 		return DispatchManager::get_url(self::$dispatcher, '/division/' . $id . '/delete/?' . 'token=' . AppContext::get_session()->get_token());
 	}
 
 ################################ Display
-    public static function event_home($event_id, $event_slug): Url
+    public static function event_home(int $event_id, string $event_slug): Url
 	{
         $event_home = ScmEventService::get_event($event_id)->get_event_type() == ScmEvent::PRACTICE ? '/practice/' : '/informations/';
 		return DispatchManager::get_url(self::$dispatcher, '/' . $event_id . '-' . $event_slug . $event_home);
 	}
 
     // Groups
-	public static function display_groups_rounds($event_id, $event_slug, $group = 1): Url
+	public static function display_groups_rounds(int $event_id, string $event_slug, int $group = 1): Url
 	{
 		return DispatchManager::get_url(self::$dispatcher, '/' . $event_id . '-' . $event_slug . '/group/' . $group . '/');
 	}
 
     // Brackets
-	public static function display_brackets_rounds($event_id, $event_slug): Url
+	public static function display_brackets_rounds(int $event_id, string $event_slug): Url
 	{
 		return DispatchManager::get_url(self::$dispatcher, '/' . $event_id . '-' . $event_slug . '/bracket/');
 	}
 
     // Practice
-	public static function display_practice($event_id, $event_slug): Url
+	public static function display_practice(int $event_id, string $event_slug): Url
 	{
 		return DispatchManager::get_url(self::$dispatcher, '/' . $event_id . '-' . $event_slug . '/practice/');
 	}
 
     // Days ranking
-	public static function display_days_ranking($event_id, $event_slug, $section = '', $cluster = ''): Url
+	public static function display_days_ranking(int $event_id, string $event_slug, string $section = '', int $cluster = 0): Url
 	{
         $section = !empty($section) ? '/' . $section . '/' : '';
         $cluster = !empty($cluster) ? '/' . $cluster : '';
@@ -164,25 +164,25 @@ class ScmUrlBuilder
 	}
 
     // Days calendar
-	public static function display_day_calendar($event_id, $event_slug, $cluster = ''): Url
+	public static function display_day_calendar(int $event_id, string $event_slug, int $cluster = 0): Url
 	{
 		return DispatchManager::get_url(self::$dispatcher, '/' . $event_id . '-' . $event_slug . '/calendar/matchday/' . $cluster . '/');
 	}
 
     // Days calendar full
-	public static function display_days_calendar($event_id, $event_slug): Url
+	public static function display_days_calendar(int $event_id, string $event_slug): Url
 	{
 		return DispatchManager::get_url(self::$dispatcher, '/' . $event_id . '-' . $event_slug . '/calendar/full/');
 	}
 
     // Days checker
-	public static function days_checker($event_id, $event_slug): Url
+	public static function days_checker(int $event_id, string $event_slug): Url
 	{
 		return DispatchManager::get_url(self::$dispatcher, '/' . $event_id . '-' . $event_slug . '/calendar/checker/');
 	}
 
     // Delayed games in an event
-	public static function days_delayed($event_id, $event_slug): Url
+	public static function days_delayed(int $event_id, string $event_slug): Url
 	{
 		return DispatchManager::get_url(self::$dispatcher, '/' . $event_id . '-' . $event_slug . '/calendar/delayed/');
 	}
@@ -194,20 +194,20 @@ class ScmUrlBuilder
 	}
 
     // Team calendar
-	public static function display_team_calendar($event_id, $event_slug, $team_id): Url
+	public static function display_team_calendar(int $event_id, string $event_slug, int $team_id): Url
 	{
 		return DispatchManager::get_url(self::$dispatcher, '/' . $event_id . '-' . $event_slug . '/calendar/team/' . $team_id);
 	}
 
 ################################ Setup
     // Teams
-	public static function edit_teams($event_id, $event_slug): Url
+	public static function edit_teams(int $event_id, string $event_slug): Url
 	{
 		return DispatchManager::get_url(self::$dispatcher, '/' . $event_id . '-' . $event_slug . '/teams/');
 	}
 
     // Params
-	public static function edit_params($event_id, $event_slug): Url
+	public static function edit_params(int $event_id, string $event_slug): Url
 	{
 		return DispatchManager::get_url(self::$dispatcher, '/' . $event_id . '-' . $event_slug . '/params/');
 	}
@@ -215,61 +215,61 @@ class ScmUrlBuilder
 ################################ Edit
     // Days
     // Edit days and build days games list
-	public static function edit_days($event_id, $event_slug): Url
+	public static function edit_days(int $event_id, string $event_slug): Url
 	{
 		return DispatchManager::get_url(self::$dispatcher, '/' . $event_id . '-' . $event_slug . '/builder/matchdays/');
 	}
     // Edit days games
-	public static function edit_days_games($event_id, $event_slug, $cluster = 1): Url
+	public static function edit_days_games(int $event_id, string $event_slug, $cluster = 1): Url
 	{
 		return DispatchManager::get_url(self::$dispatcher, '/' . $event_id . '-' . $event_slug . '/edit/matchdays/' . $cluster . '/');
 	}
 
     // Groups
     // Edit groups and build group games list
-	public static function edit_groups($event_id, $event_slug): Url
+	public static function edit_groups(int $event_id, string $event_slug): Url
 	{
 		return DispatchManager::get_url(self::$dispatcher, '/' . $event_id . '-' . $event_slug . '/builder/groups/');
 	}
 
     // Edit groups games
-	public static function edit_groups_games($event_id, $event_slug, $cluster = 1): Url
+	public static function edit_groups_games(int $event_id, string $event_slug, int $cluster = 1): Url
 	{
 		return DispatchManager::get_url(self::$dispatcher, '/' . $event_id . '-' . $event_slug . '/edit/groups/' . $cluster . '/');
 	}
 
     // Bracket
     // Edit bracket and build bracket games list
-	public static function edit_brackets($event_id, $event_slug): Url
+	public static function edit_brackets(int $event_id, string $event_slug): Url
 	{
 		return DispatchManager::get_url(self::$dispatcher, '/' . $event_id . '-' . $event_slug . '/builder/brackets/');
 	}
     // Edit bracket games
-	public static function edit_brackets_games($event_id, $event_slug, $cluster = 1): Url
+	public static function edit_brackets_games(int $event_id, string $event_slug, ?int $cluster = 1): Url
 	{
 		return DispatchManager::get_url(self::$dispatcher, '/' . $event_id . '-' . $event_slug . '/edit/brackets/' . $cluster . '/');
 	}
 
     // Bracket
     // Edit bracket and build bracket games list
-	public static function edit_practice($event_id, $event_slug): Url
+	public static function edit_practice(int $event_id, string $event_slug): Url
 	{
 		return DispatchManager::get_url(self::$dispatcher, '/' . $event_id . '-' . $event_slug . '/builder/practice/');
 	}
     // Edit bracket games
-	public static function edit_practice_games($event_id, $event_slug): Url
+	public static function edit_practice_games(int $event_id, string $event_slug): Url
 	{
 		return DispatchManager::get_url(self::$dispatcher, '/' . $event_id . '-' . $event_slug . '/edit/practice/');
 	}
 
     // Edit details games
-	public static function edit_details_game($event_id, $event_slug, $type, $cluster, $round, $order): Url
+	public static function edit_details_game(int $event_id, string $event_slug, string$type, int $cluster, int $round, int $order): Url
 	{
 		return DispatchManager::get_url(self::$dispatcher, '/' . $event_id . '-' . $event_slug . '/details/' . $type . '/' . $cluster . '/' . $round . '/' . $order);
 	}
 
 ################################ Main Controllers
-	public static function dead_link($id): Url
+	public static function dead_link(int $id): Url
 	{
 		return DispatchManager::get_url(self::$dispatcher, '/dead_link/' . $id);
 	}

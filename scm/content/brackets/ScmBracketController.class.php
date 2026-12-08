@@ -3,52 +3,61 @@
  * @copyright   &copy; 2005-2026 PHPBoost
  * @license     https://www.gnu.org/licenses/gpl-3.0.html GNU/GPL-3.0
  * @author      Sebastien LARTIGUE <babsolune@phpboost.com>
- * @version     PHPBoost 6.1 - last update: 2024 06 12
+ * @version     PHPBoost 6.1 - last update: 2026 12 08
  * @since       PHPBoost 6.0 - 2024 06 12
 */
 
 class ScmBracketController extends DefaultModuleController
 {
-    private $event;
-    private $params;
-    private $division;
-    private $is_cup;
-    private $is_tournament;
-    private $looser_bracket;
-	protected function get_template_to_use()
+    private ?ScmEvent $event = null;
+    private ?ScmParams $params = null;
+    private ?ScmDivision $division = null;
+    private bool $is_cup;
+    private bool $is_tournament;
+    private bool $looser_bracket;
+
+    protected function get_template_to_use(): FileTemplate
 	{
 		return new FileTemplate('scm/content/ScmBracketController.tpl');
 	}
 
-	public function execute(HTTPRequestCustom $request)
+	public function execute(HTTPRequestCustom $request): SiteDisplayResponse
 	{
         $this->init();
         if ($this->return_games()) 
         {
-            if ($this->get_params($this->event_id())->get_finals_type() == ScmParams::FINALS_RANKING)
+            if ($this->get_params()->get_finals_type() == ScmParams::FINALS_RANKING)
+            {
                 $this->build_group_view();
+            }
             else
+            {
                 $this->build_round_trip_view();
+            }
         }
         else
         {
-            if ($this->get_params($this->event_id())->get_finals_type() == ScmParams::FINALS_RANKING)
+            if ($this->get_params()->get_finals_type() == ScmParams::FINALS_RANKING)
+            {
                 $this->build_group_view();
+            }
             else
+            {
                 $this->build_bracket_view();
+            }
         }
         $this->check_authorizations();
 
         $this->view->put_all([
             'MENU'             => ScmMenuService::build_event_menu($this->event_id()),
             'C_CONTROLS'       => ScmEventService::get_event($this->event_id())->is_authorized_to_manage_events(),
-            'C_HAT_RANKING'    => ScmParamsService::get_params($this->event_id())->get_hat_ranking(),
+            'C_HAT_RANKING'    => $this->get_params()->get_hat_ranking(),
             'C_RETURN_GAMES'   => $this->return_games(),
             'C_ONE_DAY'        => $this->get_event()->get_oneday(),
             'C_LOOSER_BRACKET' => $this->get_params()->get_looser_bracket(),
             'C_HAS_GAMES'      => ScmGameService::has_games($this->event_id()),
-            'C_FINALS_RANKING_TYPE' => $this->get_params($this->event_id())->get_finals_type() == ScmParams::FINALS_RANKING,
-            'C_DISPLAY_PLAYGROUNDS' => $this->get_params($this->event_id())->get_display_playgrounds(),
+            'C_FINALS_RANKING_TYPE' => $this->get_params()->get_finals_type() == ScmParams::FINALS_RANKING,
+            'C_DISPLAY_PLAYGROUNDS' => $this->get_params()->get_display_playgrounds(),
 
             'EVENT_ID' => $this->event_id()
         ]);
@@ -56,7 +65,7 @@ class ScmBracketController extends DefaultModuleController
 		return $this->generate_response();
 	}
 
-    private function init()
+    private function init(): void
     {
 		$this->division = ScmDivisionCache::load()->get_division($this->get_event()->get_division_id());
         $this->looser_bracket = $this->get_params()->get_looser_bracket();
@@ -65,13 +74,13 @@ class ScmBracketController extends DefaultModuleController
     }
 
 	/** Bracket with return matches */
-	private function build_round_trip_view()
+	private function build_round_trip_view(): void
 	{
         $games = ScmGroupService::games_list_from_group($this->event_id(), 'B');
         $games = call_user_func_array('array_merge', $games);
 
-        $c_hat_ranking = ScmParamsService::get_params($this->event_id())->get_hat_ranking();
-        $c_draw_games = ScmParamsService::get_params($this->event_id())->get_draw_games();
+        $c_hat_ranking = $this->get_params()->get_hat_ranking();
+        $c_draw_games = $this->get_params()->get_draw_games();
 
         $rounds = [];
         foreach ($games as $game)
@@ -184,7 +193,8 @@ class ScmBracketController extends DefaultModuleController
                             }
                         }
                     }
-                    else {
+                    else
+                    {
                         $game = new ScmGame();
                         $game->set_properties($game_a);
 
@@ -202,7 +212,9 @@ class ScmBracketController extends DefaultModuleController
                     $game->set_properties($games[$i]);
 
                     if ($game->get_game_cluster() == $round)
-                    $this->view->assign_block_vars('rounds.games', $game->get_template_vars());
+                    {
+                        $this->view->assign_block_vars('rounds.games', $game->get_template_vars());
+                    }
                     $game->get_details_template($this->view, 'rounds.games');
                 }
             }
@@ -210,15 +222,18 @@ class ScmBracketController extends DefaultModuleController
     }
 
 	/** Bracket with single matches */
-	private function build_bracket_view()
+	private function build_bracket_view(): void
 	{
         $games = ScmGroupService::games_list_from_group($this->event_id(), 'B');
         $games = call_user_func_array('array_merge', $games);
 
         usort($games, function($a, $b) {
-            if ($a['game_round'] == $b['game_round']) {
+            if ($a['game_round'] == $b['game_round'])
+            {
                 return $a['game_order'] - $b['game_order'];
-            } else {
+            }
+            else
+            {
                 return $b['game_round'] - $a['game_round'];
             }
         });
@@ -231,7 +246,7 @@ class ScmBracketController extends DefaultModuleController
 
         foreach($brackets as $bracket => $rounds)
         {
-            $c_draw_games = ScmParamsService::get_params($this->event_id())->get_draw_games();
+            $c_draw_games = $this->get_params()->get_draw_games();
 
             $this->view->assign_block_vars('brackets', [
                 'BRACKET_NAME' => $bracket == 1 ? $this->lang['scm.winner.bracket'] : (count($brackets) == 2 ? $this->lang['scm.looser.bracket'] : $this->lang['scm.looser.bracket'] . ' ' . ScmBracketService::ntl($bracket)),
@@ -260,12 +275,9 @@ class ScmBracketController extends DefaultModuleController
                 {
                     $item = new ScmGame();
                     $item->set_properties($game);
-                    $this->view->assign_block_vars('brackets.rounds.games', array_merge(
-                        [
-                            'C_THIRD_PLACE' => ScmParamsService::get_params($this->event_id())->get_third_place() && $item->get_game_cluster() == 1 && $item->get_game_order() == 2
-                        ],
-                        $item->get_template_vars()
-                    ));
+                    $this->view->assign_block_vars('brackets.rounds.games', array_merge($item->get_template_vars(), [
+                        'C_THIRD_PLACE' => $this->get_params()->get_third_place() && $item->get_game_cluster() == 1 && $item->get_game_order() == 2
+                    ]));
                     $item->get_details_template($this->view, 'brackets.rounds.games');
                 }
             }
@@ -273,7 +285,7 @@ class ScmBracketController extends DefaultModuleController
 	}
 
 	/** groups if finals with group */
-    private function build_group_view()
+    private function build_group_view(): void
     {
         $games = ScmGroupService::games_list_from_group($this->event_id(), 'B');
         $games = call_user_func_array('array_merge', $games);
@@ -333,43 +345,51 @@ class ScmBracketController extends DefaultModuleController
         return $round_title[$key];
     }
 
-    private function return_games()
+    private function return_games(): bool
     {
         return $this->get_event()->get_event_game_type() == ScmEvent::RETURN_GAMES;
     }
 
-	private function get_event()
+	private function get_event(): ScmEvent
 	{
 		if ($this->event === null)
 		{
 			$id = AppContext::get_request()->get_getint('event_id', 0);
 			if (!empty($id))
 			{
-				try {
+				try
+                {
 					$this->event = ScmEventService::get_event($id);
-				} catch (RowNotFoundException $e) {
+				}
+                catch (RowNotFoundException $e)
+                {
 					$error_controller = PHPBoostErrors::unexisting_page();
 					DispatchManager::redirect($error_controller);
 				}
 			}
 			else
+            {
 				$this->event = new ScmEvent();
+            }
 		}
 		return $this->event;
 	}
 
-    private function event_id()
+    private function event_id(): int
     {
         return $this->get_event()->get_id();
     }
 
-    private function get_params()
+    private function get_params(): ScmParams
 	{
         if (!empty($this->event_id()))
         {
-            try {
+            try
+            {
                 $this->params = ScmParamsService::get_params($this->event_id());
-            } catch (RowNotFoundException $e) {
+            }
+            catch (RowNotFoundException $e)
+            {
                 $error_controller = PHPBoostErrors::unexisting_page();
                 DispatchManager::redirect($error_controller);
             }
@@ -377,43 +397,44 @@ class ScmBracketController extends DefaultModuleController
 		return $this->params;
 	}
 
-	private function check_authorizations()
+	private function check_authorizations(): void
 	{
 		$event = $this->get_event();
 
 		$current_user = AppContext::get_current_user();
 		$not_authorized = !ScmAuthorizationsService::check_authorizations($event->get_id_category())->moderation() && !ScmAuthorizationsService::check_authorizations($event->get_id_category())->write() && !ScmAuthorizationsService::check_authorizations($event->get_id_category())->read();
 
-		switch ($event->get_publishing_state()) {
+		switch ($event->get_publishing_state())
+        {
 			case ScmEvent::PUBLISHED:
 				if (!ScmAuthorizationsService::check_authorizations($event->get_id_category())->read())
 				{
 					$error_controller = PHPBoostErrors::user_not_authorized();
 					DispatchManager::redirect($error_controller);
 				}
-			break;
+                break;
 			case ScmEvent::NOT_PUBLISHED:
 				if ($not_authorized || ($current_user->get_id() == User::VISITOR_LEVEL))
 				{
 					$error_controller = PHPBoostErrors::user_not_authorized();
 					DispatchManager::redirect($error_controller);
 				}
-			break;
+                break;
 			case ScmEvent::DEFERRED_PUBLICATION:
 				if (!$event->is_published() && ($not_authorized || ($current_user->get_id() == User::VISITOR_LEVEL)))
 				{
 					$error_controller = PHPBoostErrors::user_not_authorized();
 					DispatchManager::redirect($error_controller);
 				}
-			break;
+                break;
 			default:
 				$error_controller = PHPBoostErrors::unexisting_page();
 				DispatchManager::redirect($error_controller);
-			break;
+                break;
 		}
 	}
 
-	private function generate_response()
+	private function generate_response(): SiteDisplayResponse
 	{
 		$event = $this->get_event();
 		$category = $event->get_category();
@@ -431,10 +452,14 @@ class ScmBracketController extends DefaultModuleController
 		foreach ($categories as $id => $category)
 		{
 			if ($category->get_id() != Category::ROOT_CATEGORY)
+            {
 				$breadcrumb->add($category->get_name(), ScmUrlBuilder::display_category($category->get_id(), $category->get_rewrited_name()));
+            }
 		}
         if ($event->get_is_sub())
+        {
             $breadcrumb->add(ScmEventService::get_master_name($event->get_id()), ScmEventService::get_master_url($event->get_id()));
+        }
 		$breadcrumb->add($event->get_is_sub() ? ScmDivisionService::get_division($event->get_division_id())->get_division_name() : $event->get_event_name(), ScmUrlBuilder::event_home($event->get_id(), $event->get_event_slug()));
 		$breadcrumb->add($this->lang['scm.games.brackets.stage'], ScmUrlBuilder::display_brackets_rounds($event->get_id(), $event->get_event_slug()));
 

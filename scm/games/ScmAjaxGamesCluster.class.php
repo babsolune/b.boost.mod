@@ -3,13 +3,13 @@
  * @copyright   &copy; 2005-2026 PHPBoost
  * @license     https://www.gnu.org/licenses/gpl-3.0.html GNU/GPL-3.0
  * @author      Sebastien LARTIGUE <babsolune@phpboost.com>
- * @version     PHPBoost 6.1 - last update: 2026 07 02
+ * @version     PHPBoost 6.1 - last update: 2026 12 08
  * @since       PHPBoost 6.1 - 2026 07 02
 */
 
 class ScmAjaxGamesCluster extends AbstractController
 {
-	public function execute(HTTPRequestCustom $request)
+	public function execute(HTTPRequestCustom $request): JSONResponse
 	{
         $request = AppContext::get_request();
         $event_id = $request->get_getint('event_id', 0);
@@ -25,7 +25,8 @@ class ScmAjaxGamesCluster extends AbstractController
         );
         $response = [];
 
-        while ($row = $result->fetch()) {
+        while ($row = $result->fetch())
+        {
             $response[] = [
                 'game_id'        => $row['game_type'] . $row['game_cluster'] . $row['game_round'] . $row['game_order'],
                 'game_home_team' => $row['game_home_id'] ? ScmTeamService::get_team_name($row['game_home_id']) : '',

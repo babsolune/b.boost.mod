@@ -3,26 +3,28 @@
  * @copyright   &copy; 2005-2026 PHPBoost
  * @license     https://www.gnu.org/licenses/gpl-3.0.html GNU/GPL-3.0
  * @author      Sebastien LARTIGUE <babsolune@phpboost.com>
- * @version     PHPBoost 6.1 - last update: 2024 06 12
+ * @version     PHPBoost 6.1 - last update: 2026 12 08
  * @since       PHPBoost 6.0 - 2024 06 12
 */
 
 class ScmGroupController extends DefaultModuleController
 {
-    private $event;
-	protected function get_template_to_use()
+    private ?ScmEvent $event = null;
+    private ScmParams $params;
+
+    protected function get_template_to_use(): FileTemplate
 	{
 		return new FileTemplate('scm/content/ScmGroupController.tpl');
 	}
 
-	public function execute(HTTPRequestCustom $request)
+	public function execute(HTTPRequestCustom $request): SiteDisplayResponse
 	{
 		$this->build_view();
 		$this->check_authorizations();
 		return $this->generate_response();
 	}
 
-	private function build_view()
+	private function build_view(): void
 	{
         $c_hat_ranking = (bool)$this->get_params()->get_hat_ranking();
         $this->view->put_all([
@@ -45,9 +47,13 @@ class ScmGroupController extends DefaultModuleController
 
         // Ranking
         if($c_hat_ranking)
+            {
             $ranks = ScmRankingService::general_days_ranking($this->event_id(), $group);
+        }
         else
+            {
             $ranks = ScmRankingService::general_groups_ranking($this->event_id(), $group);
+        }
 
         $prom                = $this->get_params()->get_promotion();
         $playoff_prom        = $this->get_params()->get_playoff_prom();
@@ -61,15 +67,24 @@ class ScmGroupController extends DefaultModuleController
 
         foreach ($ranks as $i => $team_rank)
         {
-            if ($prom && $i < $prom) {
+            if ($prom && $i < $prom)
+            {
                 $rank_color = $prom_color;
-            } elseif ($playoff_prom && $i >= $prom && $i < ($prom + $playoff_prom)) {
+            }
+            elseif ($playoff_prom && $i >= $prom && $i < ($prom + $playoff_prom))
+            {
                 $rank_color = $playoff_prom_color;
-            } elseif ($playoff_releg && $i >= ($color_count - $releg - $playoff_releg) && $i < ($color_count - $releg)) {
+            }
+            elseif ($playoff_releg && $i >= ($color_count - $releg - $playoff_releg) && $i < ($color_count - $releg))
+            {
                 $rank_color = $playoff_releg_color;
-            } else if ($releg && $i >= $color_count - $releg) {
+            }
+            elseif ($releg && $i >= $color_count - $releg)
+            {
                 $rank_color = $releg_color;
-            } else {
+            }
+            else
+            {
                 $rank_color = 'rgba(0,0,0,0)';
             }
             $this->view->assign_block_vars('ranks',
@@ -92,73 +107,92 @@ class ScmGroupController extends DefaultModuleController
         }
 	}
 
-	private function get_event()
+	private function get_event(): ScmEvent
 	{
 		if ($this->event === null)
 		{
 			$id = AppContext::get_request()->get_getint('event_id', 0);
 			if (!empty($id))
 			{
-				try {
+				try
+                {
 					$this->event = ScmEventService::get_event($id);
-				} catch (RowNotFoundException $e) {
+				}
+                catch (RowNotFoundException $e)
+                {
 					$error_controller = PHPBoostErrors::unexisting_page();
 					DispatchManager::redirect($error_controller);
 				}
 			}
 			else
+            {
 				$this->event = new ScmEvent();
+            }
 		}
 		return $this->event;
 	}
 
-    private function event_id()
+    private function event_id(): int
     {
         return $this->get_event()->get_id();
     }
 
-    private function get_params()
+    private function get_params(): ScmParams
     {
-        return ScmParamsService::get_params($this->event_id());
+        $id = AppContext::get_request()->get_getint('event_id', 0);
+        if (!empty($id))
+        {
+            try
+            {
+                $this->params = ScmParamsService::get_params($id);
+            }
+            catch (RowNotFoundException $e)
+            {
+                $error_controller = PHPBoostErrors::unexisting_page();
+                DispatchManager::redirect($error_controller);
+            }
+        }
+		return $this->params;
     }
 
-	private function check_authorizations()
+	private function check_authorizations(): void
 	{
 		$event = $this->get_event();
 
 		$current_user = AppContext::get_current_user();
 		$not_authorized = !ScmAuthorizationsService::check_authorizations($event->get_id_category())->moderation() && !ScmAuthorizationsService::check_authorizations($event->get_id_category())->write() && !ScmAuthorizationsService::check_authorizations($event->get_id_category())->read();
 
-		switch ($event->get_publishing_state()) {
+		switch ($event->get_publishing_state())
+        {
 			case ScmEvent::PUBLISHED:
 				if (!ScmAuthorizationsService::check_authorizations($event->get_id_category())->read())
 				{
 					$error_controller = PHPBoostErrors::user_not_authorized();
 					DispatchManager::redirect($error_controller);
 				}
-			break;
+                break;
 			case ScmEvent::NOT_PUBLISHED:
 				if ($not_authorized || ($current_user->get_id() == User::VISITOR_LEVEL))
 				{
 					$error_controller = PHPBoostErrors::user_not_authorized();
 					DispatchManager::redirect($error_controller);
 				}
-			break;
+                break;
 			case ScmEvent::DEFERRED_PUBLICATION:
 				if (!$event->is_published() && ($not_authorized || ($current_user->get_id() == User::VISITOR_LEVEL)))
 				{
 					$error_controller = PHPBoostErrors::user_not_authorized();
 					DispatchManager::redirect($error_controller);
 				}
-			break;
+                break;
 			default:
 				$error_controller = PHPBoostErrors::unexisting_page();
 				DispatchManager::redirect($error_controller);
-			break;
+                break;
 		}
 	}
 
-	private function generate_response()
+	private function generate_response(): SiteDisplayResponse
 	{
 		$event = $this->get_event();
 		$category = $event->get_category();
@@ -176,10 +210,14 @@ class ScmGroupController extends DefaultModuleController
 		foreach ($categories as $id => $category)
 		{
 			if ($category->get_id() != Category::ROOT_CATEGORY)
+            {
 				$breadcrumb->add($category->get_name(), ScmUrlBuilder::display_category($category->get_id(), $category->get_rewrited_name()));
+            }
 		}
         if ($event->get_is_sub())
+        {
             $breadcrumb->add(ScmEventService::get_master_name($event->get_id()), ScmEventService::get_master_url($event->get_id()));
+        }
 		$breadcrumb->add($event->get_is_sub() ? ScmDivisionService::get_division($event->get_division_id())->get_division_name() : $event->get_event_name(), ScmUrlBuilder::event_home($event->get_id(), $event->get_event_slug()));
 		$breadcrumb->add($this->lang['scm.games.groups.stage'], ScmUrlBuilder::display_groups_rounds($event->get_id(), $event->get_event_slug()));
 

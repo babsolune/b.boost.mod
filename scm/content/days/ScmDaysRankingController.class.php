@@ -9,13 +9,14 @@
 
 class ScmDaysRankingController extends DefaultModuleController
 {
-    private $event;
-	protected function get_template_to_use()
+    private ?ScmEvent $event = null;
+
+    protected function get_template_to_use(): FileTemplate
 	{
 		return new FileTemplate('scm/content/ScmDaysRankingController.tpl');
 	}
 
-	public function execute(HTTPRequestCustom $request)
+	public function execute(HTTPRequestCustom $request): SiteDisplayResponse
 	{
 		$this->build_view($request);
 		$this->build_days_view($request);
@@ -26,7 +27,7 @@ class ScmDaysRankingController extends DefaultModuleController
 		return $this->generate_response();
 	}
 
-	private function build_view(HTTPRequestCustom $request)
+	private function build_view(HTTPRequestCustom $request): void
 	{
         $section = $request->get_getstring('section', '');
         $day = $request->get_getint('day', 0) != 0 ? $request->get_getint('day', 0) : ScmDayService::get_last_day($this->event_id());
@@ -34,7 +35,8 @@ class ScmDaysRankingController extends DefaultModuleController
         $params = ScmParamsService::get_params($this->event_id());
         $config = ScmConfig::load();
 
-        switch($section) {
+        switch($section)
+        {
             case ('') :
                 $c_chart = true;
                 $final_ranks = ScmRankingService::general_ranking($this->event_id());
@@ -88,24 +90,36 @@ class ScmDaysRankingController extends DefaultModuleController
         foreach ($final_ranks as $i => $team_rank)
         {
             // Display background colors
-            if ($prom && $i < $prom) {
+            if ($prom && $i < $prom)
+            {
                 $rank_color = $prom_color;
-            } elseif ($playoff_prom && $i >= $prom && $i < ($prom + $playoff_prom)) {
+            }
+            elseif ($playoff_prom && $i >= $prom && $i < ($prom + $playoff_prom))
+            {
                 $rank_color = $playoff_prom_color;
-            } elseif ($playoff_releg && $i >= ($color_count - $releg - $playoff_releg) && $i < ($color_count - $releg)) {
+            }
+            elseif ($playoff_releg && $i >= ($color_count - $releg - $playoff_releg) && $i < ($color_count - $releg))
+            {
                 $rank_color = $playoff_releg_color;
-            } elseif ($releg && $i >= ($color_count - $releg)) {
+            }
+            elseif ($releg && $i >= ($color_count - $releg))
+            {
                 $rank_color = $releg_color;
-            } else {
+            }
+            else
+            {
                 $rank_color = 'rgba(0,0,0,0)';
             }
 
             $prev_rank = $this->prev_rank($this->event_id(), $day, $team_rank['team_id']);
             $diff_rank = $prev_rank ? $prev_rank - ($i + 1) : 0;
             $c_has_diff_rank = $c_is_negative = $c_is_positive = false;
-            if ($diff_rank > 0) {
+            if ($diff_rank > 0)
+            {
                 $c_has_diff_rank = $c_is_positive = true;
-            } elseif ($diff_rank < 0) {
+            }
+            elseif ($diff_rank < 0)
+            {
                 $c_has_diff_rank = $c_is_negative = true;
             }
             // Display table rank
@@ -152,10 +166,10 @@ class ScmDaysRankingController extends DefaultModuleController
             $days = $team_array = [];
             $full_rankings = ScmRankingContentService::get_ranking_content($this->event_id());
             ksort($full_rankings);
-            for ($i = 1; $i <= $days_number; $i++)
+            for ($j = 1; $j <= $days_number; $j++)
             {
                 $this->view->assign_block_vars('ranks.matchdays', [
-                    'MATCHDAY' => $i
+                    'MATCHDAY' => $j
                 ]);
             }
 
@@ -164,7 +178,9 @@ class ScmDaysRankingController extends DefaultModuleController
                 foreach ($teams as $team)
                 {
                     if (!empty($team_rank['team_id']) && $team['team_id'] == $team_rank['team_id'])
+                    {
                         $team_array[$team['team_name']][$cluster][] = $team['rank'];
+                    }
                 }
             }
             foreach ($team_array as $team => $days)
@@ -172,10 +188,12 @@ class ScmDaysRankingController extends DefaultModuleController
                 foreach ($days as $matchday => $rank)
                 {
                     if ($matchday <= $day)
+                    {
                         $this->view->assign_block_vars('ranks.days', [
                             'DAY' => $matchday,
                             'RANK' => $rank[0],
                         ]);
+                    }
                 }
             }
         }
@@ -225,21 +243,26 @@ class ScmDaysRankingController extends DefaultModuleController
         ]);
 	}
 
-    private function prev_rank($event_id, $cluster, $team_id)
+    private function prev_rank(int $event_id, int $cluster, int $team_id): mixed
     {
         $full_rankings = ScmRankingContentService::get_ranking_content($event_id);
         foreach ($full_rankings as $rank_cluster => $ranks)
         {
             if (($rank_cluster + 1) && ($rank_cluster + 1) == $cluster)
-            foreach ($ranks as $rank)
             {
-                if ($rank['team_id'] == $team_id)
-                    return $rank['rank'];
+                foreach ($ranks as $rank)
+                {
+                    if ($rank['team_id'] == $team_id)
+                    {
+                        return $rank['rank'];
+                    }
+                }
             }
         }
+        return null;
     }
 
-    private function hex_to_rgb($color)
+    private function hex_to_rgb(string $color): array
     {
         $hex = ltrim($color, '#');
         $r = hexdec(substr($hex, 0, 2));
@@ -249,7 +272,7 @@ class ScmDaysRankingController extends DefaultModuleController
         return [$r, $g, $b];
     }
 
-    private function build_days_view(HTTPRequestCustom $request)
+    private function build_days_view(HTTPRequestCustom $request): void
     {
         $day = $request->get_getint('day', 0);
         $prev_day = $day ? $day : ScmDayService::get_last_day($this->event_id());
@@ -266,68 +289,74 @@ class ScmDaysRankingController extends DefaultModuleController
         ]);
     }
 
-	private function get_event()
+	private function get_event(): ScmEvent
 	{
 		if ($this->event === null)
 		{
 			$id = AppContext::get_request()->get_getint('event_id', 0);
 			if (!empty($id))
 			{
-				try {
+				try
+                {
 					$this->event = ScmEventService::get_event($id);
-				} catch (RowNotFoundException $e) {
+				}
+                catch (RowNotFoundException $e)
+                {
 					$error_controller = PHPBoostErrors::unexisting_page();
 					DispatchManager::redirect($error_controller);
 				}
 			}
 			else
+            {
 				$this->event = new ScmEvent();
+            }
 		}
 		return $this->event;
 	}
 
-    private function event_id()
+    private function event_id(): int
     {
         return $this->get_event()->get_id();
     }
 
-	private function check_authorizations()
+	private function check_authorizations(): void
 	{
 		$event = $this->get_event();
 
 		$current_user = AppContext::get_current_user();
 		$not_authorized = !ScmAuthorizationsService::check_authorizations($event->get_id_category())->moderation() && !ScmAuthorizationsService::check_authorizations($event->get_id_category())->write();
 
-		switch ($event->get_publishing_state()) {
+		switch ($event->get_publishing_state())
+        {
 			case ScmEvent::PUBLISHED:
 				if (!ScmAuthorizationsService::check_authorizations($event->get_id_category())->read())
 				{
 					$error_controller = PHPBoostErrors::user_not_authorized();
 					DispatchManager::redirect($error_controller);
 				}
-			break;
+                break;
 			case ScmEvent::NOT_PUBLISHED:
 				if ($not_authorized || ($current_user->get_id() == User::VISITOR_LEVEL))
 				{
 					$error_controller = PHPBoostErrors::user_not_authorized();
 					DispatchManager::redirect($error_controller);
 				}
-			break;
+                break;
 			case ScmEvent::DEFERRED_PUBLICATION:
 				if (!$event->is_published() && ($not_authorized || ($current_user->get_id() == User::VISITOR_LEVEL)))
 				{
 					$error_controller = PHPBoostErrors::user_not_authorized();
 					DispatchManager::redirect($error_controller);
 				}
-			break;
+                break;
 			default:
 				$error_controller = PHPBoostErrors::unexisting_page();
 				DispatchManager::redirect($error_controller);
-			break;
+                break;
 		}
 	}
 
-	private function generate_response()
+	private function generate_response(): SiteDisplayResponse
 	{
 		$event = $this->get_event();
 		$category = $event->get_category();
@@ -345,10 +374,14 @@ class ScmDaysRankingController extends DefaultModuleController
 		foreach ($categories as $id => $category)
 		{
 			if ($category->get_id() != Category::ROOT_CATEGORY)
+            {
 				$breadcrumb->add($category->get_name(), ScmUrlBuilder::display_category($category->get_id(), $category->get_rewrited_name()));
+            }
 		}
         if ($event->get_is_sub())
+        {
             $breadcrumb->add(ScmEventService::get_master_name($event->get_id()), ScmEventService::get_master_url($event->get_id()));
+        }
 		$breadcrumb->add($event->get_is_sub() ? ScmDivisionService::get_division($event->get_division_id())->get_division_name() : $event->get_event_name(), ScmUrlBuilder::event_home($event->get_id(), $event->get_event_slug()));
 		$breadcrumb->add($this->lang['scm.days.ranking'], ScmUrlBuilder::display_days_ranking($event->get_id(), $event->get_event_slug()));
 

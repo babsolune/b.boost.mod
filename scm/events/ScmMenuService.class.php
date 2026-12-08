@@ -3,21 +3,21 @@
  * @copyright   &copy; 2005-2026 PHPBoost
  * @license     https://www.gnu.org/licenses/gpl-3.0.html GNU/GPL-3.0
  * @author      Sebastien LARTIGUE <babsolune@phpboost.com>
- * @version     PHPBoost 6.1 - last update: 2024 06 12
+ * @version     PHPBoost 6.1 - last update: 2026 12 08
  * @since       PHPBoost 6.0 - 2024 06 12
 */
 
 class ScmMenuService
 {
-	private static $db_querier;
-	protected static $module_id = 'scm';
+	private static DBQuerier $db_querier;
+	protected static string $module_id = 'scm';
 
-	public static function __static()
+	public static function __static(): void
 	{
 		self::$db_querier = PersistenceContext::get_querier();
 	}
 
-	public static function build_event_menu(int $event_id, $round = 1)
+	public static function build_event_menu(int $event_id, $round = 1): FileTemplate
 	{
         $round    = AppContext::get_request()->get_getint('cluster', 0);
         $lang     = LangLoader::get_all_langs('scm');
@@ -37,7 +37,7 @@ class ScmMenuService
         $c_has_p_games    = $params->get_games_number();
         $c_has_games      = ScmGameService::has_games($event_id);
         $c_finals_ranking = $params->get_finals_type() == ScmParams::FINALS_RANKING;
-        $bracket_round = 
+        $bracket_round =
             $params->get_hat_ranking()
             ? $params->get_rounds_number() + 1
             : ($c_finals_ranking ? 1 : $params->get_rounds_number())
@@ -45,11 +45,17 @@ class ScmMenuService
 
         $active_round = AppContext::get_request()->get_getint('cluster', 0);
         if ($params->get_hat_ranking() && $active_round == 0)
+        {
             $active_round = ScmGroupService::get_last_matchday_hat($event_id);
+        }
         elseif ($event->get_event_type() == ScmEvent::CHAMPIONSHIP && $active_round == 0)
+        {
             $active_round = ScmDayService::get_last_day($event_id);
+        }
         elseif ($active_round == 0)
+        {
             $active_round = 1;
+        }
 
         $view->put_all([
             'C_CONTROLS'     => ScmAuthorizationsService::check_authorizations($category->get_id())->manage_events(),
@@ -74,7 +80,7 @@ class ScmMenuService
             'U_HEADER_CATEGORY'        => ScmUrlBuilder::display_category($category->get_id(), $category->get_rewrited_name())->rel(),
             'HEADER_MASTER_DIVISION'   => ScmEventService::get_master_division($event->get_id()),
             'HEADER_MASTER_SEASON'     => ScmEventService::get_master_season($event->get_id()),
-            'HEADER_DIVISION'          => $division['division_name'],
+            'HEADER_DIVISION'          => $division->get_division_name(),
             'HEADER_SEASON'            => $season['season_name'],
             'POOL'                     => $event->get_pool(),
 
@@ -145,7 +151,8 @@ class ScmMenuService
                 $aParts = explode('|', $a);
                 $bParts = explode('|', $b);
                 // Sort 'G' first, then 'B'
-                if ($aParts[0] != $bParts[0]) {
+                if ($aParts[0] != $bParts[0])
+                {
                     if ($aParts[0] == 'D') return -1;
                     if ($bParts[0] == 'D') return 1;
                     if ($aParts[0] == 'G') return -1;
@@ -155,11 +162,20 @@ class ScmMenuService
                 }
 
                 // Sort 'G' ascending || 'D' ascending
-                if ($aParts[0] == 'G' || $aParts[0] == 'D') {
-                    if ($aParts[1] == $bParts[1]) return 0;
+                if ($aParts[0] == 'G' || $aParts[0] == 'D')
+                {
+                    if ($aParts[1] == $bParts[1])
+                    {
+                        return 0;
+                    }
                     return ($aParts[1] < $bParts[1]) ? -1 : 1;
-                } else {
-                    if ($aParts[1] == $bParts[1]) return 0;
+                }
+                else
+                {
+                    if ($aParts[1] == $bParts[1])
+                    {
+                        return 0;
+                    }
                     return ($aParts[1] > $bParts[1]) ? -1 : 1;
                 }
             });
@@ -171,7 +187,8 @@ class ScmMenuService
             {
                 $group_details = explode('|', $group);
                 $c_days = $c_groups = $c_brackets = false;
-                switch ($group_details[0]) {
+                switch ($group_details[0])
+                {
                     case 'D':
                         $c_days = true;
                         $type = $lang['scm.day'];
@@ -189,35 +206,40 @@ class ScmMenuService
                         break;
                 }
 
-                if ($c_edit_days && $c_days) {
+                if ($c_edit_days && $c_days)
+                {
                     $view->assign_block_vars('days', [
                         'L_TYPE' => $type,
                         'NUMBER' => $group_details[1],
                         'U_DAY'  => ScmUrlBuilder::edit_days_games($event_id, $event->get_event_slug(), $group_details[1])->rel()
                     ]);
                 }
-                elseif ($c_display_days && $c_days) {
+                elseif ($c_display_days && $c_days)
+                {
                     $view->assign_block_vars('days', [
                         'L_TYPE' => $type,
                         'NUMBER' => $group_details[1],
                         'U_DAY'  => ScmUrlBuilder::display_day_calendar($event_id, $event->get_event_slug(), $group_details[1])->rel()
                     ]);
                 }
-                elseif ($c_edit_groups && $c_groups) {
+                elseif ($c_edit_groups && $c_groups)
+                {
                     $view->assign_block_vars('groups', [
                         'L_TYPE'  => $type,
                         'NUMBER'  => $c_hat_ranking ? $group_details[1] : ScmGroupService::ntl($group_details[1]),
                         'U_GROUP' => ScmUrlBuilder::edit_groups_games($event_id, $event->get_event_slug(), $group_details[1])->rel()
                     ]);
                 }
-                elseif ($c_display_groups && $c_groups) {
+                elseif ($c_display_groups && $c_groups)
+                {
                     $view->assign_block_vars('groups', [
                         'L_TYPE'  => $type,
                         'NUMBER'  => $c_hat_ranking ? $group_details[1] : ScmGroupService::ntl($group_details[1]),
                         'U_GROUP' => ScmUrlBuilder::display_groups_rounds($event_id, $event->get_event_slug(), $group_details[1])->rel()
                     ]);
                 }
-                elseif ($c_edit_brackets && $c_brackets) {
+                elseif ($c_edit_brackets && $c_brackets)
+                {
                     $view->assign_block_vars('bracket', [
                         'BRACKET_ROUND' => $c_hat_ranking && ($group_details[1] == $rounds_number + 1) ? $lang['scm.round.playoff'] : ($c_finals_ranking ? $lang['scm.group'] . ' ' . $group_details[1] : $lang['scm.round.' . $group_details[1] . '']),
                         'U_BRACKET'     => ScmUrlBuilder::edit_brackets_games($event_id, $event->get_event_slug(), $group_details[1])->rel()
@@ -228,7 +250,7 @@ class ScmMenuService
 		return $view;
     }
 
-    private static function compare_url(string $url)
+    private static function compare_url(string $url): string
     {
         $parsed_url = parse_url($url);
         $path_parts = explode('/', $parsed_url['path']);

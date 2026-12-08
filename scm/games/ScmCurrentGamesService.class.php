@@ -3,13 +3,13 @@
  * @copyright   &copy; 2005-2026 PHPBoost
  * @license     https://www.gnu.org/licenses/gpl-3.0.html GNU/GPL-3.0
  * @author      Sebastien LARTIGUE <babsolune@phpboost.com>
- * @version     PHPBoost 6.1 - last update: 2024 06 12
+ * @version     PHPBoost 6.1 - last update: 2026 12 08
  * @since       PHPBoost 6.0 - 2024 06 12
 */
 
 class ScmCurrentGamesService
 {
-    public static function display_current_games()
+    public static function display_current_games(): FileTemplate
     {
         $view = new FileTemplate('scm/main/ScmCurrentGamesController.tpl');
         $lang = LangLoader::get_all_langs('scm');

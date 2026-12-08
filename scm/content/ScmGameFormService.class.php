@@ -3,22 +3,22 @@
  * @copyright   &copy; 2005-2026 PHPBoost
  * @license     https://www.gnu.org/licenses/gpl-3.0.html GNU/GPL-3.0
  * @author      Sebastien LARTIGUE <babsolune@phpboost.com>
- * @version     PHPBoost 6.1 - last update: 2024 07 23
+ * @version     PHPBoost 6.1 - last update: 2026 12 08
  * @since       PHPBoost 6.0 - 2024 07 23
 */
 
 class ScmGameFormService
 {
-	public static function get_details_field_list($form, $php_class, $event_id, $item, $type, $cluster, $round, $order, $lang)
+	public static function get_details_field_list(HTMLForm $form, string $php_class, int $event_id, ScmGame $item, string $type, int $cluster, int $round, int $order, array $lang): void
 	{
         $field = $cluster.$round.$order;
-        ${'modal_menu_'.$field} = new FormFieldMenuFieldset('modal_menu_' . $field, '');
+        ${'modal_menu_'.$field} = new TabsNavFieldset('modal_menu_' . $field, '');
         $form->add_fieldset(${'modal_menu_'.$field});
         ${'modal_menu_'.$field}->set_css_class('modal-nav');
-        ${'modal_menu_'.$field}->add_field(new FormFieldMultitabsLinkList('modal_button_' . $field,
-            [new FormFieldMultitabsLinkElement('', 'modal', $php_class . '_modal_' . $field, 'far fa-square-plus')]
+        ${'modal_menu_'.$field}->add_field(new TabsNavList('modal_button_' . $field,
+            [new TabsNavElement('', 'modal', $php_class . '_modal_' . $field, 'far fa-square-plus')]
         ));
-        ${'modal_fieldset_'.$field} = new FormFieldsetMultitabsHTML('modal_' . $field, $lang['scm.game.event.details'] . ' ' . $field,
+        ${'modal_fieldset_'.$field} = new TabsContentFieldset('modal_' . $field, $lang['scm.game.event.details'] . ' ' . $field,
             ['css_class' => 'modal modal-animation game-details portable', 'modal' => true]
         );
         $form->add_fieldset(${'modal_fieldset_'.$field});
@@ -30,8 +30,10 @@ class ScmGameFormService
         ${'modal_fieldset_'.$field}->add_field(new FormFieldSpacer('team_2_' . $field, $item->get_game_away_id() == 0 ? $lang['scm.th.team'] . ' 2' : ScmTeamService::get_team_name($item->get_game_away_id()),
             ['class' => 'portable-half']
         ));
-        if ($type == 'B' && ScmEventService::get_event($event_id)->get_event_game_type() == ScmEvent::RETURN_GAMES) {
-            if (($item->get_game_order() > count(ScmGameService::get_games($event_id)) / 2)) {
+        if ($type == 'B' && ScmEventService::get_event($event_id)->get_event_game_type() == ScmEvent::RETURN_GAMES)
+        {
+            if (($item->get_game_order() > count(ScmGameService::get_games($event_id)) / 2))
+            {
                 ${'modal_fieldset_'.$field}->add_field(new FormFieldSpacer('penalties_' . $field, $lang['scm.game.event.penalties'],
                     ['class' => 'portable-full']
                 ));
@@ -43,7 +45,8 @@ class ScmGameFormService
                 ));
             }
         }
-        elseif ($type == 'B') {
+        elseif ($type == 'B')
+        {
             ${'modal_fieldset_'.$field}->add_field(new FormFieldSpacer('penalties_' . $field, $lang['scm.game.event.penalties'],
                 ['class' => 'portable-full']
             ));
@@ -54,7 +57,8 @@ class ScmGameFormService
                 ['class' => 'away-details portable-half', 'pattern' => '[0-9]*']
             ));
         }
-        if ($type == 'B') {
+        if ($type == 'B')
+        {
             ${'modal_fieldset_'.$field}->add_field(new FormFieldSpacer('empty_field_' . $field, $lang['scm.game.event.empty.field'],
                 ['class' => 'portable-full']
             ));
@@ -140,7 +144,7 @@ class ScmGameFormService
         ));
     }
 
-    public static function get_field_list($form, $php_class, $event_id, $item, $type, $cluster, $round, $order, $lang)
+    public static function get_field_list(HTMLForm $form, string $php_class, int $event_id, ScmGame $item, string $type, int $cluster, int $round, int $order, array $lang): void
 	{
         $field = $cluster.$round.$order;
         ${'fieldset_'.$field} = new FormFieldsetHTML('game_' . $field, '');
@@ -174,12 +178,14 @@ class ScmGameFormService
             ['class' => 'game-status portable-full label-top']
         ));
         if (self::get_params($event_id)->get_display_playgrounds())
+        {
             ${'fieldset_'.$field}->add_field(new FormFieldTextEditor('game_playground_' . $field, '', $item->get_game_playground(),
                 ['class' => 'game-playground', 'placeholder' => $lang['scm.field']]
             ));
+        }
 	}
 
-    private static function get_stadium(int $club_id, $lang)
+    private static function get_stadium(int $club_id, array $lang): array
     {
         if ($club_id)
         {
@@ -193,10 +199,13 @@ class ScmGameFormService
             $options[] = new FormFieldSelectChoiceOption('', 0);
             $stadiums = 0;
             $i = 1;
-            foreach(TextHelper::deserialize($real_club->get_club_locations()) as $club)
+            $club_locations = TextHelper::deserialize($real_club->get_club_locations());
+            foreach (is_array($club_locations) ? $club_locations : [] as $club)
             {
                 if ($club['name'])
+                {
                     $stadiums++;
+                }
                 $options[] = new FormFieldSelectChoiceOption($club['name'], $i);
                 $i++;
             }
@@ -205,7 +214,7 @@ class ScmGameFormService
         return [new FormFieldSelectChoiceOption($lang['scm.club.no.home.club'], 0)];
     }
 
-    private static function get_teams_list($event_id)
+    private static function get_teams_list(int $event_id): array
     {
         $options = [];
         $options[] = new FormFieldSelectChoiceOption('', 0);
@@ -217,18 +226,21 @@ class ScmGameFormService
 		return $options;
     }
 
-    private static function get_params($event_id)
+    private static function get_params(int $event_id): ?ScmParams
 	{
         if (!empty($event_id))
         {
-            try {
+            try
+            {
                 $params = ScmParamsService::get_params($event_id);
-            } catch (RowNotFoundException $e) {
+            }
+            catch (RowNotFoundException $e)
+            {
                 $error_controller = PHPBoostErrors::unexisting_page();
                 DispatchManager::redirect($error_controller);
             }
         }
-		return $params;
+		return null;
 	}
 }
 ?>

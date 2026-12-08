@@ -3,16 +3,16 @@
  * @copyright   &copy; 2005-2026 PHPBoost
  * @license     https://www.gnu.org/licenses/gpl-3.0.html GNU/GPL-3.0
  * @author      Sebastien LARTIGUE <babsolune@phpboost.com>
- * @version     PHPBoost 6.1 - last update: 2026 07 11
+ * @version     PHPBoost 6.1 - last update: 2026 12 08
  * @since       PHPBoost 6.0 - 2024 06 12
 */
 
 class ScmClubFormController extends DefaultModuleController
 {
-	private $club;
-	private $is_new_club;
+	private mixed $club = null;
+	private bool $is_new_club = false;
 
-	public function execute(HTTPRequestCustom $request)
+	public function execute(HTTPRequestCustom $request): SiteDisplayResponse
 	{
 		$this->check_authorizations();
 
@@ -30,7 +30,7 @@ class ScmClubFormController extends DefaultModuleController
 		return $this->generate_response($this->view);
 	}
 
-    private function build_form(HTTPRequestCustom $request)
+    private function build_form(HTTPRequestCustom $request): void
 	{
 		$form = new HTMLForm(self::class);
 		$form->set_layout_title($this->get_club()->get_id_club() === null ? $this->lang['scm.club.add'] : ($this->lang['scm.club.edit']));
@@ -42,7 +42,8 @@ class ScmClubFormController extends DefaultModuleController
 			<script>
                 const checkbox = document.getElementById("' . self::class . '_affiliate");
 
-                if (checkbox !== null) {
+                if (checkbox !== null)
+                {
                     let searchBuffer = "";
                     let timeoutId = null;
 
@@ -57,7 +58,10 @@ class ScmClubFormController extends DefaultModuleController
                             select.dataset.searchInitialized = "true";
 
                             select.addEventListener("keydown", (e) => {
-                                if (e.key.length !== 1) return;
+                                if (e.key.length !== 1)
+                                {
+                                    return;
+                                }
 
                                 e.preventDefault();
 
@@ -74,7 +78,8 @@ class ScmClubFormController extends DefaultModuleController
                                     return labelText.indexOf(searchBuffer) !== -1;
                                 });
 
-                                if (matchingOption) {
+                                if (matchingOption)
+                                {
                                     select.value = matchingOption.value;
                                 }
                             });
@@ -82,13 +87,15 @@ class ScmClubFormController extends DefaultModuleController
                     };
 
                     // Check on page load if checkbox is already checked
-                    if (checkbox.checked) {
+                    if (checkbox.checked)
+                    {
                         initSelectSearch();
                     }
 
                     // Listen for checkbox toggle
                     checkbox.addEventListener("change", () => {
-                        if (checkbox.checked) {
+                        if (checkbox.checked)
+                        {
                             // Small delay in case the element is rendered dynamically via AJAX/DOM
                             setTimeout(initSelectSearch, 50);
                         }
@@ -104,10 +111,11 @@ class ScmClubFormController extends DefaultModuleController
 			[$this->is_new_club ? new ScmConstraintClubNameExists() : '']
         ));
 
-        $fieldset->add_field(new FormFieldCheckbox('affiliate', $this->lang['scm.club.affiliate'], $this->get_club()->get_club_sub(),
+        $fieldset->add_field(new FormFieldCheckbox('affiliate', $this->lang['scm.club.affiliate'], $this->get_club()->get_club_sub() ?? false,
             [
                 'events' => ['click' => '
-                    if (HTMLForms.getField("affiliate").getValue()) {
+                    if (HTMLForms.getField("affiliate").getValue())
+                    {
                         HTMLForms.getField("affiliation").enable();
                         HTMLForms.getField("full_name").disable();
                         HTMLForms.getField("number").disable();
@@ -117,7 +125,9 @@ class ScmClubFormController extends DefaultModuleController
                         HTMLForms.getField("colors").disable();
                         HTMLForms.getField("locations").disable();
                         HTMLForms.getField("flag").disable();
-                    } else {
+                    }
+                    else
+                    {
                         HTMLForms.getField("affiliation").disable();
                         HTMLForms.getField("full_name").enable();
                         HTMLForms.getField("number").enable();
@@ -170,11 +180,14 @@ class ScmClubFormController extends DefaultModuleController
             ]
 		));
 
-		if ($this->config->is_googlemaps_available()) {
+		if ($this->config->is_googlemaps_available())
+        {
 			$fieldset->add_field(new GoogleMapsFormFieldMultipleMarkers('locations', $this->lang['scm.club.locations'], $this->get_club()->get_club_locations(),
 				['hidden' => $this->get_club()->get_club_sub()]
 			));
-		} else {
+		}
+        else
+        {
             $fieldset->add_field(new FormFieldShortMultiLineTextEditor('locations', $this->lang['scm.club.locations'], $this->get_club()->get_club_locations(),
                 ['hidden' => $this->get_club()->get_club_sub()]
             ));
@@ -197,7 +210,7 @@ class ScmClubFormController extends DefaultModuleController
 		$this->form = $form;
 	}
 
-	private function save()
+	private function save(): void
 	{
 		$club = $this->get_club();
 
@@ -209,20 +222,26 @@ class ScmClubFormController extends DefaultModuleController
             $club->set_club_master($this->form->get_value('affiliation')->get_raw_value());
             $club->set_club_full_name('');
             $club->set_club_slug(Url::encode_rewrite(ScmClubService::get_club($this->form->get_value('affiliation')->get_raw_value())->get_club_full_name()));
-            if ($this->form->get_value('logo')) {
+            if ($this->form->get_value('logo'))
+            {
                 $club->set_club_logo($this->form->get_value('logo'));
-            } else {
+            }
+            else
+            {
                 $club->set_club_logo(ScmClubCache::load()->get_affiliate_club_shield($this->form->get_value('affiliation')->get_raw_value()));
             }
-            if ($this->form->get_value('club_district')) {
+            if ($this->form->get_value('club_district'))
+            {
                 $club->set_club_district($this->form->get_value('club_district'));
-            } else {
+            }
+            else
+            {
                 $club->set_club_district(ScmClubService::get_club($this->form->get_value('affiliation')->get_raw_value())->get_club_district());
             }
         }
         else
         {
-            $club->set_club_master(null);
+            $club->set_club_master(0);
             $club->set_club_district($this->form->get_value('club_district'));
             $club->set_club_full_name($this->form->get_value('full_name'));
             $club->set_club_number($this->form->get_value('number'));
@@ -260,7 +279,7 @@ class ScmClubFormController extends DefaultModuleController
 		ScmEventService::clear_cache();
 	}
 
-    private function get_clubs_list()
+    private function get_clubs_list(): array
     {
         $options = [];
 		$cache = ScmClubCache::load();
@@ -274,14 +293,16 @@ class ScmClubFormController extends DefaultModuleController
 		foreach($clubs_list as $club)
 		{
             if(!$club['club_sub'])
+            {
                 $options[] = new FormFieldSelectChoiceOption($club['club_full_name'], $club['id_club']);
+            }
 			$i++;
 		}
 
 		return $options;
     }
 
-    private function flag_list()
+    private function flag_list(): array
     {
         $options = [];
         $options[] = new FormFieldSelectChoiceOption('', '');
@@ -295,7 +316,7 @@ class ScmClubFormController extends DefaultModuleController
 		return $options;
     }
 
-	private function get_club()
+	private function get_club(): ScmClub
 	{
 		if ($this->club === null)
 		{
@@ -319,7 +340,7 @@ class ScmClubFormController extends DefaultModuleController
 		return $this->club;
 	}
 
-	private function check_authorizations()
+	private function check_authorizations(): void
 	{
 		$club = $this->get_club();
 
@@ -348,15 +369,17 @@ class ScmClubFormController extends DefaultModuleController
 
 	private function redirect()
 	{
-		$club = $this->get_club();
-
-        if ($this->is_new_club)
+		if ($this->is_new_club)
+        {
             AppContext::get_response()->redirect(ScmUrlBuilder::manage_clubs());
+        }
         else
+        {
             AppContext::get_response()->redirect(($this->form->get_value('referrer') ? $this->form->get_value('referrer') : ScmUrlBuilder::manage_clubs()));
+        }
 	}
 
-	private function generate_response(View $view)
+	private function generate_response(View $view): SiteDisplayResponse
 	{
 		$club = $this->get_club();
         $cache = ScmClubCache::load();
@@ -371,7 +394,7 @@ class ScmClubFormController extends DefaultModuleController
 
 		if ($club->get_id_club() === null)
 		{
-			$breadcrumb->add($this->lang['scm.club.add'], ScmUrlBuilder::add_club($club->get_id_club()));
+			$breadcrumb->add($this->lang['scm.club.add'], ScmUrlBuilder::add_club());
 			$graphical_environment->set_page_title($this->lang['scm.club.add'], $this->lang['scm.module.title'] . ' - ' . GeneralConfig::load()->get_site_name());
 			$graphical_environment->get_seo_meta_data()->set_description($this->lang['scm.club.add']);
 			$graphical_environment->get_seo_meta_data()->set_canonical_url(ScmUrlBuilder::add_club());
@@ -379,7 +402,9 @@ class ScmClubFormController extends DefaultModuleController
 		else
 		{
 			if (!AppContext::get_session()->location_id_already_exists($location_id))
+            {
 				$graphical_environment->set_location_id($location_id);
+            }
 
 			$graphical_environment->set_page_title($this->lang['scm.club.edit'], $this->lang['scm.module.title'] . ' - ' . GeneralConfig::load()->get_site_name());
 			$graphical_environment->get_seo_meta_data()->set_description($this->lang['scm.club.edit']);

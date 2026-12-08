@@ -184,6 +184,9 @@
                             # IF C_DISPLAY_PLAYGROUNDS #
                                 <span class="sm-width-pc-100 md-width-pc-33">{@scm.field}: {blocks.sub_blocks.items.PLAYGROUND}</span>
                             # ENDIF #
+                            # IF blocks.sub_blocks.items.STADIUM #
+                                <a class="offload" href="{blocks.sub_blocks.items.U_WAZE}" target="_blank" rel="noopener" aria-label="waze"><i class="fab fa-waze fa-fw" aria-hidden="true"></i></a>
+                            # ENDIF #
                             # IF blocks.sub_blocks.items.C_HAS_DETAILS #
                                 <a class="modal-button --target-panel-{blocks.sub_blocks.items.GAME_ID}">
                                     # IF blocks.sub_blocks.items.C_VIDEO #
@@ -316,11 +319,11 @@
                                 </span>
                                 # IF blocks.sub_blocks.items.C_HAS_HOME_LOGO #<img src="{blocks.sub_blocks.items.HOME_LOGO}" alt="{blocks.sub_blocks.items.HOME_TEAM}"># ENDIF #
                             </div>
-                            <div id="home-{blocks.sub_blocks.items.GAME_ID}" class="game-score home-score cell-pad sm-width-pc-10 md-width-pc-20">{blocks.sub_blocks.items.HOME_SCORE}# IF blocks.sub_blocks.items.C_HAS_PEN # <span class="small">({blocks.sub_blocks.items.HOME_PEN})</span># ENDIF #</div>
+                            <div id="home-{blocks.sub_blocks.items.GAME_ID}" class="game-score home-score cell-pad sm-width-pc-12 md-width-pc-20">{blocks.sub_blocks.items.HOME_SCORE}# IF blocks.sub_blocks.items.C_HAS_PEN # <span class="small">({blocks.sub_blocks.items.HOME_PEN})</span># ENDIF #</div>
                         </div>
                         <div id="vs-{blocks.sub_blocks.items.GAME_ID}" class="hidden-small-screens">-</div>
                         <div class="flex-between sm-width-pc-50">
-                            <div id="away-{blocks.sub_blocks.items.GAME_ID}" class="game-score away-score cell-pad sm-width-pc-10 md-width-pc-20">{blocks.sub_blocks.items.AWAY_SCORE}# IF blocks.sub_blocks.items.C_HAS_PEN # <span class="small">({blocks.sub_blocks.items.AWAY_PEN})</span># ENDIF #</div>
+                            <div id="away-{blocks.sub_blocks.items.GAME_ID}" class="game-score away-score cell-pad sm-width-pc-12 md-width-pc-20">{blocks.sub_blocks.items.AWAY_SCORE}# IF blocks.sub_blocks.items.C_HAS_PEN # <span class="small">({blocks.sub_blocks.items.AWAY_PEN})</span># ENDIF #</div>
                             <div class="game-team away-team cell-pad flex-team flex-left sm-width-pc-90 md-width-pc-80# IF blocks.sub_blocks.items.C_AWAY_FAV # text-strong# ENDIF #">
                                 # IF blocks.sub_blocks.items.C_HAS_AWAY_LOGO #<img src="{blocks.sub_blocks.items.AWAY_LOGO}" alt="{blocks.sub_blocks.items.AWAY_TEAM}"># ENDIF #
                                 <span>

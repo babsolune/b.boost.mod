@@ -3,16 +3,16 @@
  * @copyright   &copy; 2005-2026 PHPBoost
  * @license     https://www.gnu.org/licenses/gpl-3.0.html GNU/GPL-3.0
  * @author      Sebastien LARTIGUE <babsolune@phpboost.com>
- * @version     PHPBoost 6.1 - last update: 2024 06 12
+ * @version     PHPBoost 6.1 - last update: 2026 12 08
  * @since       PHPBoost 6.0 - 2024 06 12
 */
 
 class ScmGroupsFormController extends DefaultModuleController
 {
-    private $event;
-    private $params;
+    private ScmEvent $event;
+    private ScmParams $params;
 
-	public function execute(HTTPRequestCustom $request)
+	public function execute(HTTPRequestCustom $request): SiteDisplayResponse
 	{
 		$this->check_authorizations();
 
@@ -34,7 +34,7 @@ class ScmGroupsFormController extends DefaultModuleController
 		return $this->generate_response($this->view);
 	}
 
-	private function build_form()
+	private function build_form(): void
 	{
 		$form = new HTMLForm(self::class);
         $form->set_css_class('cell-flex cell-columns-4');
@@ -47,8 +47,9 @@ class ScmGroupsFormController extends DefaultModuleController
         $groups_number = $this->get_params()->get_groups_number();
         $teams = ScmTeamService::get_teams($this->event_id());
         $groups = array_fill(0, $groups_number, []);
-        for ($i = 0; $i < count($teams); $i++) {
-            $group_index = floor($i / (count($teams) / count($groups)));
+        for ($i = 0; $i < count($teams); $i++)
+        {
+            $group_index = (int) floor($i / (count($teams) / count($groups)));
             $groups[$group_index][] = $teams[$i];
         }
 
@@ -61,13 +62,14 @@ class ScmGroupsFormController extends DefaultModuleController
             {
                 $team_id = ScmTeamService::get_team_in_group($this->event_id(), $i, $j) ? ScmTeamService::get_team_in_group($this->event_id(), $i, $j)->get_id_team() : '';
                 $fieldset->add_field(new FormFieldSimpleSelectChoice('group_teams_' . $i . $j, '', $team_id,
-                    $this->get_teams_list($this->event_id()),
+                    $this->get_teams_list(),
                     ['class' => 'groups-select']
                 ));
             }
         }
 
-        if (ScmGameService::has_games($this->event_id())) {
+        if (ScmGameService::has_games($this->event_id()))
+        {
             $delete_fieldset = new FormFieldsetHTML('delete', '');
             $delete_fieldset->set_css_class('cell-100');
             $form->add_fieldset($delete_fieldset);
@@ -83,13 +85,14 @@ class ScmGroupsFormController extends DefaultModuleController
 		$this->form = $form;
 	}
 
-	private function save()
+	private function save(): void
 	{
         $groups_number = $this->get_params()->get_groups_number();
         $teams = ScmTeamService::get_teams($this->event_id());
         $groups = array_fill(0, $groups_number, []);
-        for ($i = 0; $i < count($teams); $i++) {
-            $group_index = floor($i / (count($teams) / count($groups)));
+        for ($i = 0; $i < count($teams); $i++)
+        {
+            $group_index = (int) floor($i / (count($teams) / count($groups)));
             $groups[$group_index][] = $teams[$i];
         }
 
@@ -107,25 +110,38 @@ class ScmGroupsFormController extends DefaultModuleController
                 $id = $this->form->get_value('group_teams_' . $i . $j)->get_raw_value();
                 ScmTeamService::update_team_group($id, $i, $j);
                 if ($this->form->get_value('group_teams_' . $i . $j)->get_raw_value())
+                {
                     $count_teams++;
+                }
             }
         }
 
         if (ScmGameService::has_games($this->event_id()) && $this->form->get_value('remove_games'))
+        {
             ScmGameService::delete_games($this->event_id());
+        }
 
-        if (!ScmGameService::has_games($this->event_id()) || (ScmGameService::has_games($this->event_id()) && $this->form->get_value('remove_games'))) {
-            if ($this->get_params()->get_finals_type() == ScmParams::FINALS_RANKING) {
+        if (!ScmGameService::has_games($this->event_id()) || (ScmGameService::has_games($this->event_id()) && $this->form->get_value('remove_games')))
+        {
+            if ($this->get_params()->get_finals_type() == ScmParams::FINALS_RANKING)
+            {
                 ScmGroupService::set_groups_games($this->event_id());
                 ScmGroupService::set_groups_finals_games($this->event_id());
-            } elseif ($this->get_params()->get_finals_type() == ScmParams::FINALS_ROUND) {
-                if ($this->get_params()->get_hat_ranking()) {
+            }
+            elseif ($this->get_params()->get_finals_type() == ScmParams::FINALS_ROUND)
+            {
+                if ($this->get_params()->get_hat_ranking())
+                {
                     ScmGroupService::set_hat_days_games($this->event_id(), $this->get_params()->get_hat_days(), ScmTeamService::get_teams_number($this->event_id()));
-                } else {
+                }
+                else
+                {
                     ScmGroupService::set_groups_games($this->event_id());
                 }
                 ScmBracketService::set_bracket_games($this->event_id(), ScmParamsService::get_params($this->event_id())->get_rounds_number());
-            } else {
+            }
+            else
+            {
                 ScmBracketService::set_bracket_games($this->event_id(), ScmParamsService::get_params($this->event_id())->get_rounds_number());
             }
         }
@@ -133,14 +149,17 @@ class ScmGroupsFormController extends DefaultModuleController
 		ScmEventService::clear_cache();
 	}
 
-    private function get_params()
+    private function get_params(): ScmParams
 	{
         $id = AppContext::get_request()->get_getint('event_id', 0);
         if (!empty($id))
         {
-            try {
+            try
+            {
                 $this->params = ScmParamsService::get_params($id);
-            } catch (RowNotFoundException $e) {
+            }
+            catch (RowNotFoundException $e)
+            {
                 $error_controller = PHPBoostErrors::unexisting_page();
                 DispatchManager::redirect($error_controller);
             }
@@ -148,7 +167,7 @@ class ScmGroupsFormController extends DefaultModuleController
 		return $this->params;
 	}
 
-    private function get_teams_list()
+    private function get_teams_list(): array
     {
         $options = [];
         $clubs = ScmClubCache::load();
@@ -161,24 +180,27 @@ class ScmGroupsFormController extends DefaultModuleController
 		return $options;
     }
 
-	private function get_event()
+	private function get_event(): ScmEvent
 	{
 		$id = AppContext::get_request()->get_getint('event_id', 0);
-		try {
+		try
+        {
             $this->event = ScmEventService::get_event($id);
-        } catch (RowNotFoundException $e) {
+        }
+        catch (RowNotFoundException $e)
+        {
             $error_controller = PHPBoostErrors::unexisting_page();
             DispatchManager::redirect($error_controller);
         }
 		return $this->event;
 	}
 
-    private function event_id()
+    private function event_id(): int
     {
         return $this->get_event()->get_id();
     }
 
-	private function check_authorizations()
+	private function check_authorizations(): void
 	{
 		if (!$this->get_event()->is_authorized_to_manage_events())
         {
@@ -193,7 +215,7 @@ class ScmGroupsFormController extends DefaultModuleController
 		}
 	}
 
-	protected function get_template_string_content()
+	protected function get_template_string_content(): string
 	{
 		return '
             # INCLUDE MESSAGE_HELPER #
@@ -203,7 +225,7 @@ class ScmGroupsFormController extends DefaultModuleController
         ';
 	}
 
-	private function generate_response(View $view)
+	private function generate_response(View $view): SiteDisplayResponse
 	{
 		$event = $this->get_event();
         $category = $event->get_category();
@@ -214,7 +236,9 @@ class ScmGroupsFormController extends DefaultModuleController
 		$graphical_environment = $response->get_graphical_environment();
 
 		if (!AppContext::get_session()->location_id_already_exists($location_id))
+        {
             $graphical_environment->set_location_id($location_id);
+        }
 
         $graphical_environment->set_page_title($this->lang['scm.groups.management'], $event->get_event_name() . ($category->get_id() != Category::ROOT_CATEGORY ? ' - ' . $category->get_name() : '') . ' - ' . $this->lang['scm.module.title'] . ' - ' . GeneralConfig::load()->get_site_name());
         $graphical_environment->get_seo_meta_data()->set_description($this->lang['scm.groups.management']);
@@ -226,12 +250,16 @@ class ScmGroupsFormController extends DefaultModuleController
         foreach ($categories as $id => $category)
         {
             if ($category->get_id() != Category::ROOT_CATEGORY)
+            {
                 $breadcrumb->add($category->get_name(), ScmUrlBuilder::display_category($category->get_id(), $category->get_rewrited_name()));
+            }
         }
         if ($event->get_is_sub())
+        {
             $breadcrumb->add(ScmEventService::get_master_name($event->get_id()), ScmEventService::get_master_url($event->get_id()));
-		$breadcrumb->add($event->get_is_sub() ? ScmDivisionService::get_division($event->get_division_id())->get_division_name() : $event->get_event_name(), ScmUrlBuilder::event_home($event->get_id(), $event->get_event_slug(),  AppContext::get_request()->get_getint('cluster', 0)));
-		$breadcrumb->add($this->lang['scm.groups.management'], ScmUrlBuilder::edit_groups($event->get_id(), $event->get_event_slug(),  AppContext::get_request()->get_getint('cluster', 0)));
+        }
+		$breadcrumb->add($event->get_is_sub() ? ScmDivisionService::get_division($event->get_division_id())->get_division_name() : $event->get_event_name(), ScmUrlBuilder::event_home($event->get_id(), $event->get_event_slug()));
+		$breadcrumb->add($this->lang['scm.groups.management'], ScmUrlBuilder::edit_groups($event->get_id(), $event->get_event_slug()));
 
 		return $response;
 	}

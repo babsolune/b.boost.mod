@@ -33,16 +33,16 @@
         <div class="content-container">
             <article itemscope="itemscope" itemtype="https://schema.org/CreativeWork" id="club-item-{ID}" class="club-item# IF C_NEW_CONTENT # new-content# ENDIF #">
                 <div class="content">
-                    <div class="cell-flex cell-columns-2 cell-tile">
+                    <div class="cell-flex cell-columns-2 cell-tile club-infos">
                         <div class="cell cell-1-3">
                             # IF C_HAS_NUMBER #
                                 <div class="cell-content cell-infos">
-                                    # IF C_FFF #
+                                    # IF C_FOOTBALL_FEDERAL #
                                         <span>F.F.F.</span>
-                                        <a href="{U_FFF}" target="_blank" rel="noopener noreferer">{@scm.club.see.website}</a>
-                                    # ELSEIF C_FFR #
+                                        <a href="{U_FOOTBALL_FEDERAL}" target="_blank" rel="noopener noreferer">{@scm.club.see.website}</a>
+                                    # ELSEIF C_RUGBY_FEDERAL #
                                         <span>F.F.R.</span>
-                                        <a href="{U_FFR}" target="_blank" rel="noopener noreferer">{@scm.club.see.website}</a>
+                                        <a href="{U_RUGBY_FEDERAL}" target="_blank" rel="noopener noreferer">{@scm.club.see.website}</a>
                                     # ENDIF #
                                 </div>
                             # ENDIF #

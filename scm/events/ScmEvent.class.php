@@ -3,39 +3,39 @@
  * @copyright   &copy; 2005-2026 PHPBoost
  * @license     https://www.gnu.org/licenses/gpl-3.0.html GNU/GPL-3.0
  * @author      Sebastien LARTIGUE <babsolune@phpboost.com>
- * @version     PHPBoost 6.1 - last update: 2024 06 12
+ * @version     PHPBoost 6.1 - last update: 2026 12 08
  * @since       PHPBoost 6.0 - 2024 06 12
 */
 
 class ScmEvent
 {
-	private $id;
-	private $id_category;
-	private $event_slug;
-	private $season_id;
-	private $division_id;
-	private $pool;
-	private $oneday;
-	private $start_date;
-	private $end_date;
-	private $views_number;
-	private $scoring_type;
-	private $is_sub;
-	private $master_id;
-	private $sub_order;
+	private int $id = 0;
+	private int $id_category;
+	private string $event_slug = '';
+	private int $season_id = 0;
+	private int $division_id = 0;
+	private string $pool = '';
+	private bool $oneday = false;
+	private ?Date $start_date = null;
+	private ?Date $end_date = null;
+	private int $views_number = 0;
+	private string $scoring_type = '';
+	private bool $is_sub = false;
+	private ?int $master_id = 0;
+	private ?int $sub_order = 0;
 
-	private $published;
-	private $publishing_start_date;
-	private $publishing_end_date;
-	private $end_date_enabled;
+	private int $published;
+	private ?Date $publishing_start_date = null;
+	private ?Date $publishing_end_date = null;
+	private bool $end_date_enabled;
 
-	private $creation_date;
-	private $update_date;
+	private ?Date $creation_date = null;
+	private ?Date $update_date = null;
 
-	private $sources;
+	private array $sources;
 
-    private $event_type;
-	private $event_game_type;
+    private string $event_type = '';
+	private string $event_game_type = '';
 
 	const SINGLE_GAMES = 'single_games';
 	const RETURN_GAMES = 'return_games';
@@ -56,296 +56,311 @@ class ScmEvent
     const SCORING_POINTS = "scoring_points";
     const SCORING_SETS   = "scoring_sets";
 
-	public function get_id()
+	public function get_id(): int
 	{
 		return $this->id;
 	}
 
-	public function set_id($id)
+	public function set_id(int $id): void
 	{
 		$this->id = $id;
 	}
 
-	public function get_id_category()
+	public function get_id_category(): int
 	{
 		return $this->id_category;
 	}
 
-	public function set_id_category($id_category)
+	public function set_id_category(int $id_category): void
 	{
 		$this->id_category = $id_category;
 	}
 
-	public function get_event_slug()
+	public function get_event_slug(): string
 	{
 		return $this->event_slug;
 	}
 
-	public function set_event_slug($event_slug)
+	public function set_event_slug(string $event_slug): void
 	{
 		$this->event_slug = $event_slug;
 	}
 
-	public function get_category()
+	public function get_category(): mixed
 	{
 		return CategoriesService::get_categories_manager('scm')->get_categories_cache()->get_category($this->id_category);
 	}
 
-	public function get_season_id()
+	public function get_season_id(): int
 	{
 		return $this->season_id;
 	}
 
-	public function set_season_id($season_id)
+	public function set_season_id(int $season_id): void
 	{
 		$this->season_id = $season_id;
 	}
 
-	public function get_division_id()
+	public function get_division_id(): int
 	{
 		return $this->division_id;
 	}
 
-	public function set_division_id($division_id)
+	public function set_division_id(int $division_id): void
 	{
 		$this->division_id = $division_id;
 	}
 
-	public function get_pool()
+	public function get_pool(): string
 	{
 		return $this->pool;
 	}
 
-	public function set_pool($pool)
+	public function set_pool(string $pool): void
 	{
 		$this->pool = $pool;
 	}
 
-	public function get_oneday()
+	public function get_oneday(): bool
 	{
 		return $this->oneday;
 	}
 
-	public function set_oneday($oneday)
+	public function set_oneday(bool $oneday): void
 	{
 		$this->oneday = $oneday;
 	}
 
-	public function get_start_date()
+	public function get_start_date(): ?Date
 	{
 		return $this->start_date;
 	}
 
-	public function set_start_date(Date $start_date)
+	public function set_start_date(?Date $start_date): void
 	{
 		$this->start_date = $start_date;
 	}
 
-	public function get_end_date()
+	public function get_end_date(): ?Date
 	{
 		return $this->end_date;
 	}
 
-	public function set_end_date(Date $end_date)
+	public function set_end_date(?Date $end_date): void
 	{
 		$this->end_date = $end_date;
 	}
 
-	public function get_views_number()
+	public function get_views_number(): int
 	{
 		return $this->views_number;
 	}
 
-	public function set_views_number($views_number)
+	public function set_views_number(int $views_number): void
 	{
 		$this->views_number = $views_number;
 	}
 
-	public function get_scoring_type()
+	public function get_scoring_type(): string
 	{
 		return $this->scoring_type;
 	}
 
-	public function set_scoring_type($scoring_type)
+	public function set_scoring_type(string $scoring_type): void
 	{
 		$this->scoring_type = $scoring_type;
 	}
 
-	public function get_is_sub()
+	public function get_is_sub(): bool
 	{
 		return $this->is_sub;
 	}
 
-	public function set_is_sub($is_sub)
+	public function set_is_sub(bool $is_sub): void
 	{
 		$this->is_sub = $is_sub;
 	}
 
-	public function get_master_id()
+	public function get_master_id(): ?int
 	{
 		return $this->master_id;
 	}
 
-	public function set_master_id($master_id)
+	public function set_master_id(?int $master_id): void
 	{
 		$this->master_id = $master_id;
 	}
 
-	public function get_sub_order()
+	public function get_sub_order(): ?int
 	{
 		return $this->sub_order;
 	}
 
-	public function set_sub_order($sub_order)
+	public function set_sub_order(?int $sub_order): void
 	{
 		$this->sub_order = $sub_order;
 	}
 
-    public function get_publishing_state()
+    public function get_publishing_state(): int
 	{
 		return $this->published;
 	}
 
-	public function set_publishing_state($published)
+	public function set_publishing_state(int $published): void
 	{
 		$this->published = $published;
 	}
 
-	public function get_event_type()
+	public function get_event_type(): string
 	{
 		return $this->event_type;
 	}
 
-	public function set_event_type($event_type)
+	public function set_event_type(string $event_type): void
 	{
 		$this->event_type = $event_type;
 	}
 
-	public function get_event_game_type()
+	public function get_event_game_type(): string
 	{
 		return $this->event_game_type;
 	}
 
-	public function set_event_game_type($event_game_type)
+	public function set_event_game_type(string $event_game_type): void
 	{
 		$this->event_game_type = $event_game_type;
 	}
 
-	public function is_published()
+	public function is_published(): bool
 	{
 		$now = new Date();
 		return ScmAuthorizationsService::check_authorizations($this->id_category)->read() && ($this->get_publishing_state() == self::PUBLISHED || ($this->get_publishing_state() == self::DEFERRED_PUBLICATION && $this->get_publishing_start_date()->is_anterior_to($now) && ($this->end_date_enabled ? $this->get_publishing_end_date()->is_posterior_to($now) : true)));
 	}
 
-	public function get_status()
+	public function get_status(): string
 	{
 		switch ($this->published) {
 			case self::PUBLISHED:
 				return LangLoader::get_message('common.status.published', 'common-lang');
-			break;
 			case self::DEFERRED_PUBLICATION:
 				return LangLoader::get_message('common.status.deffered.date', 'common-lang');
-			break;
 			case self::NOT_PUBLISHED:
 				return LangLoader::get_message('common.status.draft', 'common-lang');
-			break;
+			default:
+				return '';
 		}
 	}
 
-	public function get_publishing_start_date()
+	public function get_publishing_start_date(): ?Date
 	{
 		return $this->publishing_start_date;
 	}
 
-	public function set_publishing_start_date(Date $publishing_start_date)
+	public function set_publishing_start_date(?Date $publishing_start_date): void
 	{
 		$this->publishing_start_date = $publishing_start_date;
 	}
 
-	public function get_publishing_end_date()
+	public function get_publishing_end_date(): ?Date
 	{
 		return $this->publishing_end_date;
 	}
 
-	public function set_publishing_end_date(Date $publishing_end_date)
+	public function set_publishing_end_date(?Date $publishing_end_date): void
 	{
 		$this->publishing_end_date = $publishing_end_date;
 		$this->end_date_enabled = true;
 	}
 
-	public function is_end_date_enabled()
+	public function is_end_date_enabled(): bool
 	{
 		return $this->end_date_enabled;
 	}
 
-	public function get_creation_date()
+	public function get_creation_date(): ?Date
 	{
 		return $this->creation_date;
 	}
 
-	public function set_creation_date(Date $creation_date)
+	public function set_creation_date(?Date $creation_date): void
 	{
 		$this->creation_date = $creation_date;
 	}
 
-	public function get_update_date()
+	public function get_update_date(): ?Date
 	{
 		return $this->update_date;
 	}
 
-	public function set_update_date(Date $update_date)
+	public function set_update_date(?Date $update_date): void
 	{
 		$this->update_date = $update_date;
 	}
 
-	public function has_update_date()
+	public function has_update_date(): bool
 	{
 		return $this->update_date !== null && $this->update_date > $this->creation_date;
 	}
 
-	public function add_source($source)
+	public function add_source(mixed $source): void
 	{
 		$this->sources[] = $source;
 	}
 
-	public function set_sources($sources)
+	public function set_sources(array $sources): void
 	{
 		$this->sources = $sources;
 	}
 
-	public function get_sources()
+	public function get_sources(): array
 	{
 		return $this->sources;
 	}
 
-	public function is_authorized_to_add()
+	public function is_authorized_to_add(): bool
 	{
 		return ScmAuthorizationsService::check_authorizations($this->id_category)->write() || ScmAuthorizationsService::check_authorizations($this->id_category)->contribution();
 	}
 
-	public function is_authorized_to_edit()
+	public function is_authorized_to_edit(): bool
 	{
 		return ScmAuthorizationsService::check_authorizations($this->id_category)->moderation() || ScmAuthorizationsService::check_authorizations($this->id_category)->write();
 	}
 
-	public function is_authorized_to_delete()
+	public function is_authorized_to_delete(): bool
 	{
 		return ScmAuthorizationsService::check_authorizations($this->id_category)->moderation() || ScmAuthorizationsService::check_authorizations($this->id_category)->write();
 	}
 
-	public function is_authorized_to_manage_events()
+	public function is_authorized_to_manage_events(): bool
 	{
 		return ScmAuthorizationsService::check_authorizations($this->id_category)->moderation() || ScmAuthorizationsService::check_authorizations($this->id_category)->manage_events();
 	}
 
-	public function get_event_name()
+	public function get_event_name(): string
 	{
-        $division_name = ScmDivisionService::get_division($this->division_id)->get_division_name();
-        $season_name = ScmSeasonService::get_season($this->season_id)->get_season_name();
+		try
+		{
+			$division_name = ScmDivisionService::get_division($this->division_id)->get_division_name();
+		}
+		catch (RowNotFoundException $e)
+		{
+			$division_name = 'Division #' . $this->division_id;
+		}
+
+		try
+		{
+			$season_name = ScmSeasonService::get_season($this->season_id)->get_season_name();
+		}
+		catch (RowNotFoundException $e)
+		{
+			$season_name = 'Season #' . $this->season_id;
+		}
+
 		return $season_name . ' ' . $division_name . ' ' . $this->pool;
 	}
 
-	public function get_properties()
+	public function get_properties(): array
 	{
 		return [
 			'id'                    => $this->get_id(),
@@ -373,7 +388,7 @@ class ScmEvent
         ];
 	}
 
-	public function set_properties(array $properties)
+	public function set_properties(array $properties): void
 	{
 		$this->id                    = $properties['id'];
 		$this->id_category           = $properties['id_category'];
@@ -400,7 +415,7 @@ class ScmEvent
 		$this->event_game_type       = $properties['event_game_type'];
     }
 
-	public function init_default_properties($id_category = Category::ROOT_CATEGORY)
+	public function init_default_properties(int $id_category = Category::ROOT_CATEGORY): void
 	{
 		$this->id_category           = $id_category;
 		$this->start_date            = new Date();
@@ -413,25 +428,25 @@ class ScmEvent
 		$this->sources               = [];
 	}
 
-	public function clean_publishing_start_and_end_date()
+	public function clean_publishing_start_and_end_date(): void
 	{
 		$this->publishing_start_date = null;
 		$this->publishing_end_date   = null;
 		$this->end_date_enabled      = false;
 	}
 
-	public function clean_publishing_end_date()
+	public function clean_publishing_end_date(): void
 	{
 		$this->publishing_end_date = null;
 		$this->end_date_enabled    = false;
 	}
 
-	public function get_event_url()
+	public function get_event_url(): string
 	{
 		return ScmUrlBuilder::event_home($this->id, $this->event_slug)->rel();
 	}
 
-	public function get_template_vars()
+	public function get_template_vars(): array
 	{
 		$category = $this->get_category();
 
@@ -483,7 +498,7 @@ class ScmEvent
 		);
 	}
 
-	public function get_array_tpl_source_vars($source_name)
+	public function get_array_tpl_source_vars(string $source_name): array
 	{
 		$vars = [];
 		$sources = $this->get_sources();

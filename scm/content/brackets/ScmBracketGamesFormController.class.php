@@ -3,25 +3,25 @@
  * @copyright   &copy; 2005-2026 PHPBoost
  * @license     https://www.gnu.org/licenses/gpl-3.0.html GNU/GPL-3.0
  * @author      Sebastien LARTIGUE <babsolune@phpboost.com>
- * @version     PHPBoost 6.1 - last update: 2026 07 02
+ * @version     PHPBoost 6.1 - last update: 2026 12 08
  * @since       PHPBoost 6.0 - 2024 06 12
 */
 
 class ScmBracketGamesFormController extends DefaultModuleController
 {
-    private $event;
-    private $params;
-    private $hat_ranking;
-    private $game;
-    private $teams_number;
-    private $teams_per_group;
-    private $return_games;
-    private $brackets_number;
-    private $finals_form;
-    private $finals_submit_button;
-    private $finals_ranking;
+    private ?ScmEvent $event = null;
+    private ?ScmParams $params = null;
+    private bool $hat_ranking;
+    private ScmGame $game;
+    private int $teams_number;
+    private int $teams_per_group;
+    private bool $return_games;
+    private int $brackets_number;
+    private HTMLForm $finals_form;
+    private FormButtonDefaultSubmit $finals_submit_button;
+    private bool $finals_ranking;
 
-	public function execute(HTTPRequestCustom $request)
+	public function execute(HTTPRequestCustom $request): SiteDisplayResponse
 	{
         $this->init();
 		$this->check_authorizations();
@@ -55,17 +55,17 @@ class ScmBracketGamesFormController extends DefaultModuleController
 		return $this->generate_response($this->view);
 	}
 
-    private function init()
+    private function init(): void
     {
-        $this->hat_ranking = $this->get_params()->get_hat_ranking();
+        $this->hat_ranking     = $this->get_params()->get_hat_ranking();
         $this->brackets_number = $this->get_params()->get_looser_bracket() ? $this->get_params()->get_brackets_number() + 1 : 1;
-        $this->teams_number = ScmTeamService::get_teams_number($this->event_id());
+        $this->teams_number    = ScmTeamService::get_teams_number($this->event_id());
         $this->teams_per_group = $this->get_params()->get_teams_per_group();
-        $this->return_games = $this->get_event()->get_event_game_type() == ScmEvent::RETURN_GAMES;
-        $this->finals_ranking = $this->get_params()->get_finals_type() == ScmParams::FINALS_RANKING;
+        $this->return_games    = $this->get_event()->get_event_game_type() == ScmEvent::RETURN_GAMES;
+        $this->finals_ranking  = $this->get_params()->get_finals_type() == ScmParams::FINALS_RANKING;
     }
 
-	private function build_form()
+	private function build_form(): void
 	{
         $rounds_number = $this->get_params()->get_rounds_number();
         $cluster = AppContext::get_request()->get_getint('cluster', 0);
@@ -206,10 +206,18 @@ class ScmBracketGamesFormController extends DefaultModuleController
                                 // Do something waiting for data
                             },
                             success: function(returnData) {
+                                jQuery("#final-rankings-content").empty();
+                                jQuery("#rest-best").empty();
                                 var html = "";
                                 var allTeams = [];
                                 jQuery.each(returnData, function(index, game) {
-                                    var rankingsData = typeof game.row === "string" ? JSON.parse(game.row) : game.row;
+                                    var rankingsData;
+                                    try {
+                                        rankingsData = typeof game.row === "string" ? JSON.parse(game.row) : game.row;
+                                    } catch (error) {
+                                        console.error("Unable to parse group rankings:", error);
+                                        return;
+                                    }
 
                                     // Browse each cluster
                                     jQuery.each(rankingsData, function(clusterKey, clusterRankings) {
@@ -310,7 +318,7 @@ class ScmBracketGamesFormController extends DefaultModuleController
                     jQuery(document).on("click", ".close-modal", function(e) {
                         e.preventDefault();
                         jQuery("#final-rankings-content").empty();
-                        jQuery("#global-rankings").empty();
+                        jQuery("#rest-best").empty();
                     });
                 </script>
             '));
@@ -335,7 +343,9 @@ class ScmBracketGamesFormController extends DefaultModuleController
                 $third_place = $cluster == 1 && $order == 2 ? ' ' . $this->lang['scm.round.looser.final'] : '';
                 $empty_teams = '';
                 if ($this->get_game('B', $cluster, $round, $order)->get_game_home_empty())
+                {
                     $empty_teams = ' - ' . $this->get_game('B', $cluster, $round, $order)->get_game_home_empty() . '|' . $this->get_game('B', $cluster, $round, $order)->get_game_away_empty();
+                }
                 $game_number     = '<strong>B' . $cluster . $round . $order . '</strong>' . $empty_teams . $third_place;
                 $game_date       = $this->get_game('B', $cluster, $round, $order)->get_game_date();
                 $game_playground = $this->get_game('B', $cluster, $round, $order)->get_game_playground();
@@ -356,7 +366,8 @@ class ScmBracketGamesFormController extends DefaultModuleController
                 $video = !empty($this->get_game('B', $cluster, $round, $order)->get_game_video()->absolute())
                     ? '<a href="' . $this->get_game('B', $cluster, $round, $order)->get_game_video()->absolute() . '" target="_blank" rel="noopener" aria-label="video"><i class="far fa-circle-play" aria-hidden="true"></i></a> | ' : '';
 
-                if ($this->return_games && $order == 1 && $cluster != 1) {
+                if ($this->return_games && $order == 1 && $cluster != 1)
+                {
                     ${'bracket_fieldset_'.$field}->add_field(new FormFieldSpacer('first_leg_' . $field, $this->lang['scm.first.leg'],
                         ['class' => 'bgc notice align-center']
                     ));
@@ -399,13 +410,16 @@ class ScmBracketGamesFormController extends DefaultModuleController
                     ['class' => 'label-top game-status portable-full']
                 ));
                 if($this->get_params()->get_display_playgrounds())
+                {
                     ${'bracket_fieldset_'.$field}->add_field(new FormFieldTextEditor('game_playground_' . $field, '', $game_playground,
                         ['class' => 'game-playground', 'placeholder' => $this->lang['scm.field']]
                     ));
+                }
                 ${'bracket_fieldset_'.$field}->add_field(new FormFieldSpacer('separator_' . $field, '<hr />',
                     ['class' => 'label-top game-hr']
                 ));
-                if ($this->return_games && $order == $games_number / 2 && $cluster != 1) {
+                if ($this->return_games && $order == $games_number / 2 && $cluster != 1)
+                {
                     ${'bracket_fieldset_'.$field}->add_field(new FormFieldSpacer('winner_second_leg_' . $field, $this->lang['scm.second.leg'],
                         ['class' => 'bgc notice align-center']
                     ));
@@ -419,7 +433,7 @@ class ScmBracketGamesFormController extends DefaultModuleController
 		$this->form = $form;
 	}
 
-	private function save()
+	private function save(): void
 	{
         $cluster = AppContext::get_request()->get_getint('cluster', 0);
 
@@ -432,7 +446,9 @@ class ScmBracketGamesFormController extends DefaultModuleController
                 $item = $this->get_game('B', $cluster, $round, $order);
                 $item->set_game_date($this->form->get_value('game_date_' . $field));
                 if($this->get_params()->get_display_playgrounds())
+                {
                     $item->set_game_playground($this->form->get_value('game_playground_' . $field));
+                }
                 $item->set_game_home_id((int)$this->form->get_value('home_team_' . $field)->get_raw_value());
                 $item->set_game_home_score($this->form->get_value('home_score_' . $field));
                 $item->set_game_away_score($this->form->get_value('away_score_' . $field));
@@ -446,7 +462,7 @@ class ScmBracketGamesFormController extends DefaultModuleController
 		ScmEventService::clear_cache();
 	}
 
-    private function build_finals_form()
+    private function build_finals_form(): void
     {
         $cluster = AppContext::get_request()->get_getint('cluster', 0);
         $games_number = count(ScmGroupService::games_list_from_group($this->event_id(), 'B', $cluster));
@@ -493,10 +509,17 @@ class ScmBracketGamesFormController extends DefaultModuleController
                             // Do something waiting for data
                         },
                         success: function(returnData) {
+                            jQuery("#rest-best").empty();
                             var html = "";
                             var allTeams = [];
                             jQuery.each(returnData, function(index, game) {
-                                var rankingsData = typeof game.row === "string" ? JSON.parse(game.row) : game.row;
+                                var rankingsData;
+                                try {
+                                    rankingsData = typeof game.row === "string" ? JSON.parse(game.row) : game.row;
+                                } catch (error) {
+                                    console.error("Unable to parse group rankings:", error);
+                                    return;
+                                }
 
                                 // Browse each cluster
                                 jQuery.each(rankingsData, function(clusterKey, clusterRankings) {
@@ -572,7 +595,7 @@ class ScmBracketGamesFormController extends DefaultModuleController
                 // Delete the data when closing the window to avoid loading them several times with each call
                 jQuery(document).on("click", ".close-modal", function(e) {
                     e.preventDefault();
-                    jQuery("#global-rankings").empty();
+                    jQuery("#rest-best").empty();
                 });
             </script>
         '));
@@ -590,7 +613,8 @@ class ScmBracketGamesFormController extends DefaultModuleController
             $c_has_details = ScmGameService::has_details($this->event_id(), 'G', $cluster, $round, $order);
             $details_class = $c_has_details ? ' success' : '';
 
-            if ($this->return_games && $order == 1) {
+            if ($this->return_games && $order == 1)
+            {
                 $fieldset->add_field(new FormFieldSpacer('first_leg_' . $field, $this->lang['scm.first.leg']));
             }
             $fieldset->add_field(new FormFieldSpacer('separator_' . $field, '<hr />', ['class' => 'game-hr']));
@@ -632,10 +656,13 @@ class ScmBracketGamesFormController extends DefaultModuleController
                 ['class' => 'label-top game-status portable-full']
             ));
             if($this->get_params()->get_display_playgrounds())
+            {
                 $fieldset->add_field(new FormFieldTextEditor('game_playground_' . $field, '', $item->get_game_playground(),
                     ['class' => 'game-playground', 'placeholder' => $this->lang['scm.field']]
                 ));
-            if ($this->return_games && $order == $games_number / 2) {
+            }
+            if ($this->return_games && $order == $games_number / 2)
+            {
                 $fieldset->add_field(new FormFieldSpacer('second_leg_' . $field, '<hr />' . $this->lang['scm.second.leg']));
             }
         }
@@ -646,7 +673,7 @@ class ScmBracketGamesFormController extends DefaultModuleController
         $this->finals_form = $finals_form;
     }
 
-    private function finals_save()
+    private function finals_save(): void
     {
         $cluster = AppContext::get_request()->get_getint('cluster', 0);
         foreach($this->get_group_games($cluster) as $games)
@@ -661,7 +688,9 @@ class ScmBracketGamesFormController extends DefaultModuleController
                 $item->set_game_event_id($this->event_id());
                 $item->set_game_date($this->finals_form->get_value('game_date_' . $field));
                 if($this->get_params()->get_display_playgrounds())
+                {
                     $item->set_game_playground($this->finals_form->get_value('game_playground_' . $field));
+                }
                 $item->set_game_home_id((int)$this->finals_form->get_value('home_team_' . $field)->get_raw_value());
                 $item->set_game_home_score($this->finals_form->get_value('home_score_' . $field));
                 $item->set_game_away_score($this->finals_form->get_value('away_score_' . $field));
@@ -673,14 +702,17 @@ class ScmBracketGamesFormController extends DefaultModuleController
         }
     }
 
-    private function get_group_games($gr)
+    private function get_group_games(int $gr): array
     {
         $games = ScmGroupService::games_list_from_group($this->event_id(), 'B', $gr);
 
         usort($games, function($a, $b) {
-            if ($a['game_round'] == $b['game_round']) {
+            if ($a['game_round'] == $b['game_round'])
+            {
                 return $a['game_order'] - $b['game_order'];
-            } else {
+            }
+            else
+            {
                 return $a['game_round'] - $b['game_round'];
             }
         });
@@ -694,14 +726,17 @@ class ScmBracketGamesFormController extends DefaultModuleController
         return $rounds;
     }
 
-    private function get_brackets($gr)
+    private function get_brackets(int $gr): array
     {
         $games = ScmGroupService::games_list_from_group($this->event_id(), 'B', $gr);
 
         usort($games, function($a, $b) {
-            if ($a['game_round'] == $b['game_round']) {
+            if ($a['game_round'] == $b['game_round'])
+            {
                 return $a['game_order'] - $b['game_order'];
-            } else {
+            }
+            else
+            {
                 return $b['game_round'] - $a['game_round'];
             }
         });
@@ -715,35 +750,41 @@ class ScmBracketGamesFormController extends DefaultModuleController
         return $brackets;
     }
 
-	private function get_game($type, $cluster, $round, $order)
+	private function get_game(string $type, int $cluster, int $round, int $order): ScmGame
 	{
-        try {
+        try
+        {
             $this->game = ScmGameService::get_game($this->event_id(), $type, $cluster, $round, $order);
-        } catch (RowNotFoundException $e) {
+        }
+        catch (RowNotFoundException $e)
+        {
             $error_controller = PHPBoostErrors::unexisting_page();
             DispatchManager::redirect($error_controller);
         }
 		return $this->game;
 	}
 
-	private function get_event()
+	private function get_event(): ScmEvent
 	{
 		$id = AppContext::get_request()->get_getint('event_id', 0);
-		try {
+		try
+        {
             $this->event = ScmEventService::get_event($id);
-        } catch (RowNotFoundException $e) {
+        }
+        catch (RowNotFoundException $e)
+        {
             $error_controller = PHPBoostErrors::unexisting_page();
             DispatchManager::redirect($error_controller);
         }
 		return $this->event;
 	}
 
-    private function event_id()
+    private function event_id(): int
     {
         return $this->get_event()->get_id();
     }
 
-    private function get_teams_list()
+    private function get_teams_list(): array
     {
         $options = [];
         $clubs = ScmClubCache::load();
@@ -756,14 +797,17 @@ class ScmBracketGamesFormController extends DefaultModuleController
 		return $options;
     }
 
-    private function get_params()
+    private function get_params(): ScmParams
 	{
         $id = AppContext::get_request()->get_getint('event_id', 0);
         if (!empty($id))
         {
-            try {
+            try
+            {
                 $this->params = ScmParamsService::get_params($id);
-            } catch (RowNotFoundException $e) {
+            }
+            catch (RowNotFoundException $e)
+            {
                 $error_controller = PHPBoostErrors::unexisting_page();
                 DispatchManager::redirect($error_controller);
             }
@@ -771,7 +815,7 @@ class ScmBracketGamesFormController extends DefaultModuleController
 		return $this->params;
 	}
 
-	protected function get_template_string_content()
+	protected function get_template_string_content(): string
 	{
 		return '
             # INCLUDE MESSAGE_HELPER #
@@ -780,7 +824,7 @@ class ScmBracketGamesFormController extends DefaultModuleController
         ';
 	}
 
-	private function check_authorizations()
+	private function check_authorizations(): void
 	{
 		if (!$this->get_event()->is_authorized_to_manage_events())
         {
@@ -795,7 +839,7 @@ class ScmBracketGamesFormController extends DefaultModuleController
 		}
 	}
 
-	private function generate_response(View $view)
+	private function generate_response(View $view): SiteDisplayResponse
 	{
 		$event = $this->get_event();
         $category = $event->get_category();
@@ -805,7 +849,9 @@ class ScmBracketGamesFormController extends DefaultModuleController
 		$graphical_environment = $response->get_graphical_environment();
 
 		if (!AppContext::get_session()->location_id_already_exists($location_id))
+        {
             $graphical_environment->set_location_id($location_id);
+        }
 
         $graphical_environment->set_page_title($this->lang['scm.games.management'], $event->get_event_name() . ($category->get_id() != Category::ROOT_CATEGORY ? ' - ' . $category->get_name() : '') . ' - ' . $this->lang['scm.module.title'] . ' - ' . GeneralConfig::load()->get_site_name());
         $graphical_environment->get_seo_meta_data()->set_description($this->lang['scm.games.management']);
@@ -817,11 +863,15 @@ class ScmBracketGamesFormController extends DefaultModuleController
         foreach ($categories as $id => $category)
         {
             if ($category->get_id() != Category::ROOT_CATEGORY)
+            {
                 $breadcrumb->add($category->get_name(), ScmUrlBuilder::display_category($category->get_id(), $category->get_rewrited_name()));
+            }
         }
         if ($event->get_is_sub())
+        {
             $breadcrumb->add(ScmEventService::get_master_name($event->get_id()), ScmEventService::get_master_url($event->get_id()));
-		$breadcrumb->add($event->get_is_sub() ? ScmDivisionService::get_division($event->get_division_id())->get_division_name() : $event->get_event_name(), ScmUrlBuilder::event_home($event->get_id(), $event->get_event_slug(), AppContext::get_request()->get_getint('cluster', 0)));
+        }
+		$breadcrumb->add($event->get_is_sub() ? ScmDivisionService::get_division($event->get_division_id())->get_division_name() : $event->get_event_name(), ScmUrlBuilder::event_home($event->get_id(), $event->get_event_slug()));
 		$breadcrumb->add($this->lang['scm.games.management'], ScmUrlBuilder::edit_brackets_games($event->get_id(), $event->get_event_slug(), AppContext::get_request()->get_getint('cluster', 0)));
 
 		return $response;

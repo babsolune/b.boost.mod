@@ -3,19 +3,20 @@
  * @copyright   &copy; 2005-2026 PHPBoost
  * @license     https://www.gnu.org/licenses/gpl-3.0.html GNU/GPL-3.0
  * @author      Sebastien LARTIGUE <babsolune@phpboost.com>
- * @version     PHPBoost 6.1 - last update: 2024 06 12
+ * @version     PHPBoost 6.1 - last update: 2026 12 08
  * @since       PHPBoost 6.0 - 2024 06 12
 */
 
 class ScmDelayedGamesController extends DefaultModuleController
 {
-    private $category;
-	protected function get_template_to_use()
+    private mixed $category = null;
+
+    protected function get_template_to_use(): FileTemplate
 	{
 		return new FileTemplate('scm/main/ScmDelayedGamesController.tpl');
 	}
 
-	public function execute(HTTPRequestCustom $request)
+	public function execute(HTTPRequestCustom $request): SiteDisplayResponse
 	{
 		$this->check_authorizations();
 
@@ -24,7 +25,7 @@ class ScmDelayedGamesController extends DefaultModuleController
 		return $this->generate_response();
 	}
 
-	private function build_view(HTTPRequestCustom $request)
+	private function build_view(HTTPRequestCustom $request): void
 	{
 		$now = new Date();
 		$categories = CategoriesService::get_categories_manager(self::$module_id)->get_categories_cache()->get_categories();
@@ -41,16 +42,20 @@ class ScmDelayedGamesController extends DefaultModuleController
 					'C_SEVERAL_ROOT_ITEMS' => $category->get_elements_number() > 1,
 				]);
 
-				$result = PersistenceContext::get_querier()->select('SELECT *
-				FROM ' . ScmSetup::$scm_event_table . '
-				WHERE id_category = :id_category
-				AND (published = 1 OR (published = 2 AND publishing_start_date < :timestamp_now AND (publishing_end_date > :timestamp_now OR publishing_end_date = 0)))
-                ORDER BY id_category', [
-					'timestamp_now' => $now->get_timestamp(),
-					'id_category' => $category->get_id()
-				]);
+				$result = PersistenceContext::get_querier()->select('
+                    SELECT *
+                    FROM ' . ScmSetup::$scm_event_table . '
+                    WHERE id_category = :id_category
+                    AND (published = 1 OR (published = 2 AND publishing_start_date < :timestamp_now AND (publishing_end_date > :timestamp_now OR publishing_end_date = 0)))
+                    ORDER BY id_category
+                    ', [
+                        'timestamp_now' => $now->get_timestamp(),
+                        'id_category' => $category->get_id()
+                    ]
+                );
 
-				while ($row = $result->fetch()) {
+				while ($row = $result->fetch())
+                {
 					$root_event_item = new ScmEvent();
 					$root_event_item->set_properties($row);
 
@@ -61,11 +66,13 @@ class ScmDelayedGamesController extends DefaultModuleController
 
 			if ($id != Category::ROOT_CATEGORY && in_array($id, $authorized_categories))
 			{
-				$result = PersistenceContext::get_querier()->select('SELECT *
+				$result = PersistenceContext::get_querier()->select('
+                    SELECT *
                     FROM ' . ScmSetup::$scm_event_table . '
                     WHERE id_category = :id_category
                     AND (published = 1 OR (published = 2 AND publishing_start_date < :timestamp_now AND (publishing_end_date > :timestamp_now OR publishing_end_date = 0)))
-                    ORDER BY id_category', [
+                    ORDER BY id_category
+                    ', [
                         'id_category' => $category->get_id(),
                         'timestamp_now' => $now->get_timestamp()
                     ]
@@ -98,7 +105,9 @@ class ScmDelayedGamesController extends DefaultModuleController
             $item = new ScmGame();
             $item->set_properties($game);
             if($game['game_date'] <= $now->get_timestamp() && !$item->is_exempted_game() && !$item->is_forfeit_game() && !$item->has_score())
+            {
                 $matchdays[Date::to_format($game['game_date'], Date::FORMAT_DAY_MONTH_YEAR_TEXT)][] = $game;
+            }
         }
         $now = new Date();
 
@@ -113,25 +122,27 @@ class ScmDelayedGamesController extends DefaultModuleController
             {
                 $item = new ScmGame();
                 $item->set_properties($game);
+                $u_edit = '';
 
                 $event = ScmEventService::get_event($item->get_game_event_id());
-                switch ($event->get_event_type()) {
+                switch ($event->get_event_type())
+                {
                     case ScmEvent::CHAMPIONSHIP :
                         $u_edit = ScmUrlBuilder::edit_days_games($event->get_id(), $event->get_event_slug(), $item->get_game_cluster())->rel();
                         $round = $this->lang['scm.day'];
-                    break;
+                        break;
                     case ScmEvent::TOURNAMENT :
                         $u_edit = ScmUrlBuilder::edit_groups_games($event->get_id(), $event->get_event_slug(), $item->get_game_cluster())->rel();
                         $round = $this->lang['scm.round'];
-                    break;
+                        break;
                     case ScmEvent::CUP :
                         $u_edit = ScmUrlBuilder::edit_brackets_games($event->get_id(), $event->get_event_slug(), $item->get_game_cluster())->rel();
                         $round = $this->lang['scm.round'];
-                    break;
+                        break;
                     case ScmEvent::PRACTICE :
-                        $u_edit = ScmUrlBuilder::edit_practice_games($event->get_id(), $event->get_event_slug(), $item->get_game_cluster())->rel();
+                        $u_edit = ScmUrlBuilder::edit_practice_games($event->get_id(), $event->get_event_slug())->rel();
                         $round = $this->lang['scm.day'];
-                    break;
+                        break;
                 }
                 $this->view->assign_block_vars('dates.items', array_merge($item->get_template_vars(), [
                     'L_ROUND' => $round,
@@ -142,16 +153,19 @@ class ScmDelayedGamesController extends DefaultModuleController
         }
 	}
 
-	private function get_category()
+	private function get_category(): mixed
 	{
 		if ($this->category === null)
 		{
 			$id = AppContext::get_request()->get_getint('id_category', 0);
 			if (!empty($id))
 			{
-				try {
+				try
+                {
 					$this->category = CategoriesService::get_categories_manager('scm')->get_categories_cache()->get_category($id);
-				} catch (CategoryNotFoundException $e) {
+				}
+                catch (CategoryNotFoundException $e)
+                {
 					$error_controller = PHPBoostErrors::unexisting_page();
 					DispatchManager::redirect($error_controller);
 				}
@@ -164,7 +178,7 @@ class ScmDelayedGamesController extends DefaultModuleController
 		return $this->category;
 	}
 
-	private function check_authorizations()
+	private function check_authorizations(): void
 	{
         if (!ScmAuthorizationsService::check_authorizations($this->get_category()->get_id())->moderation())
         {
@@ -173,7 +187,7 @@ class ScmDelayedGamesController extends DefaultModuleController
         }
 	}
 
-	private function generate_response()
+	private function generate_response(): SiteDisplayResponse
 	{
 		$response = new SiteDisplayResponse($this->view);
 

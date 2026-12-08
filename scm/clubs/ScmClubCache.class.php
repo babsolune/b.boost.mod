@@ -3,19 +3,20 @@
  * @copyright   &copy; 2005-2026 PHPBoost
  * @license     https://www.gnu.org/licenses/gpl-3.0.html GNU/GPL-3.0
  * @author      Sebastien LARTIGUE <babsolune@phpboost.com>
- * @version     PHPBoost 6.1 - last update: 2026 07 11
+ * @version     PHPBoost 6.1 - last update: 2026 12 08
  * @since       PHPBoost 6.0 - 2024 06 12
 */
 
 class ScmClubCache implements CacheData
 {
-	private $clubs = [];
+	private array $clubs = [];
 
-	public function synchronize()
+	public function synchronize(): void
 	{
 		$this->clubs = [];
 
-		$result = PersistenceContext::get_querier()->select('SELECT club.*
+		$result = PersistenceContext::get_querier()->select('
+            SELECT club.*
 			FROM ' . ScmSetup::$scm_club_table . ' club
 			ORDER BY club.club_name ASC'
 		);
@@ -27,17 +28,17 @@ class ScmClubCache implements CacheData
 		$result->dispose();
 	}
 
-	public function get_clubs()
+	public function get_clubs(): array
 	{
 		return $this->clubs;
 	}
 
-	public function club_exists($id)
+	public function club_exists(string $id): bool
 	{
 		return array_key_exists($id ?? '', $this->clubs);
 	}
 
-	public function get_club($id)
+	public function get_club(string $id): mixed
 	{
 		if ($this->club_exists($id))
 		{
@@ -46,7 +47,7 @@ class ScmClubCache implements CacheData
 		return null;
 	}
 
-	public function get_club_name($id)
+	public function get_club_name(string $id): ?string
 	{
 		if ($this->club_exists($id))
 		{
@@ -55,7 +56,7 @@ class ScmClubCache implements CacheData
 		return null;
 	}
 
-	public function get_club_full_name($id)
+	public function get_club_full_name(string $id): ?string
 	{
 		if ($this->club_exists($id))
 		{
@@ -64,7 +65,7 @@ class ScmClubCache implements CacheData
 		return null;
 	}
 
-	public function get_club_shield($id)
+	public function get_club_shield(string $id): mixed
 	{
 		if ($this->club_exists($id))
 		{
@@ -73,7 +74,7 @@ class ScmClubCache implements CacheData
 		return null;
 	}
 
-	public function get_affiliate_club_shield($id)
+	public function get_affiliate_club_shield(string $id): mixed
 	{
 		if ($this->club_exists($id))
 		{
@@ -82,16 +83,15 @@ class ScmClubCache implements CacheData
 		return null;
 	}
 
-	public function get_clubs_number()
+	public function get_clubs_number(): mixed
 	{
 		return count($this->clubs);
 	}
 
 	/**
-	 * Loads and returns the scm cached data.
-	 * @return ScmCache The cached data
+	 * Loads and returns the clubs cached data.
 	 */
-	public static function load()
+	public static function load(): ScmClubCache
 	{
 		return CacheManager::load(self::class, 'scm', 'clubs');
 	}
@@ -99,7 +99,7 @@ class ScmClubCache implements CacheData
 	/**
 	 * Invalidates the current scm cached data.
 	 */
-	public static function invalidate()
+	public static function invalidate(): void
 	{
 		CacheManager::invalidate('scm', 'clubs');
 	}

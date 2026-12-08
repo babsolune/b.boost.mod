@@ -3,23 +3,23 @@
  * @copyright   &copy; 2005-2026 PHPBoost
  * @license     https://www.gnu.org/licenses/gpl-3.0.html GNU/GPL-3.0
  * @author      Sebastien LARTIGUE <babsolune@phpboost.com>
- * @version     PHPBoost 6.1 - last update: 2024 06 12
+ * @version     PHPBoost 6.1 - last update: 2026 12 08
  * @since       PHPBoost 6.0 - 2024 06 12
 */
 
 class ScmCategoryController extends DefaultModuleController
 {
-	private $comments_config;
-	private $content_management_config;
+	private CommentsConfig $comments_config;
+	private ContentManagementConfig $content_management_config;
 
-	private $category;
+	private mixed $category = null;
 
-	protected function get_template_to_use()
+	protected function get_template_to_use(): FileTemplate
 	{
 		return new FileTemplate('scm/main/ScmCategoryController.tpl');
 	}
 
-	public function execute(HTTPRequestCustom $request)
+	public function execute(HTTPRequestCustom $request): SiteDisplayResponse
 	{
 		$this->init();
 
@@ -30,13 +30,13 @@ class ScmCategoryController extends DefaultModuleController
 		return $this->generate_response($request);
 	}
 
-	private function init()
+	private function init(): void
 	{
 		$this->comments_config = CommentsConfig::load();
 		$this->content_management_config = ContentManagementConfig::load();
 	}
 
-	private function build_view(HTTPRequestCustom $request)
+	private function build_view(HTTPRequestCustom $request): void
 	{
         if ($this->get_category()->get_id() == Category::ROOT_CATEGORY)
         {
@@ -69,18 +69,21 @@ class ScmCategoryController extends DefaultModuleController
             ]);
 		}
 
-		$condition = 'WHERE id_category = :id_category
-		AND (published = 1 OR (published = 2 AND publishing_start_date < :timestamp_now AND (publishing_end_date > :timestamp_now OR publishing_end_date = 0)))';
+		$condition = '
+            WHERE id_category = :id_category
+            AND (published = 1 OR (published = 2 AND publishing_start_date < :timestamp_now AND (publishing_end_date > :timestamp_now OR publishing_end_date = 0)))
+        ';
 		$params = [
 			'id_category' => $this->get_category()->get_id(),
 			'timestamp_now' => $now->get_timestamp()
         ];
 
-		$result = PersistenceContext::get_querier()->select('SELECT event.*
+		$result = PersistenceContext::get_querier()->select('
+            SELECT event.*
             FROM ' . ScmSetup::$scm_event_table . ' event
             ' . $condition . '
-            ORDER BY event.id DESC', 
-            $params
+            ORDER BY event.id DESC
+            ', $params
         );
 
 		$this->view->put_all([
@@ -110,7 +113,9 @@ class ScmCategoryController extends DefaultModuleController
             $c_is_not_sub = empty($item->get_master_id());
 
             if ($c_is_master && $c_is_not_sub)
+            {
                 $this->view->assign_block_vars('items', $item->get_template_vars());
+            }
 
             if ($c_is_master)
             {
@@ -132,16 +137,19 @@ class ScmCategoryController extends DefaultModuleController
 		$result->dispose();
 	}
 
-	private function get_category()
+	private function get_category(): mixed
 	{
 		if ($this->category === null)
 		{
 			$id = AppContext::get_request()->get_getint('id_category', 0);
 			if (!empty($id))
 			{
-				try {
+				try
+                {
 					$this->category = CategoriesService::get_categories_manager('scm')->get_categories_cache()->get_category($id);
-				} catch (CategoryNotFoundException $e) {
+				}
+                catch (CategoryNotFoundException $e)
+                {
 					$error_controller = PHPBoostErrors::unexisting_page();
 					DispatchManager::redirect($error_controller);
 				}
@@ -154,7 +162,7 @@ class ScmCategoryController extends DefaultModuleController
 		return $this->category;
 	}
 
-	private function check_authorizations()
+	private function check_authorizations(): void
 	{
 		// if (AppContext::get_current_user()->is_guest())
 		// {
@@ -174,7 +182,7 @@ class ScmCategoryController extends DefaultModuleController
 		// }
 	}
 
-	private function generate_response(HTTPRequestCustom $request)
+	private function generate_response(HTTPRequestCustom $request): SiteDisplayResponse
 	{
 		$page = $request->get_getint('page', 1);
 		$response = new SiteDisplayResponse($this->view);
@@ -183,9 +191,13 @@ class ScmCategoryController extends DefaultModuleController
 		$graphical_environment = $response->get_graphical_environment();
 
 		if ($this->get_category()->get_id() != Category::ROOT_CATEGORY)
+        {
 			$graphical_environment->set_page_title($this->get_category()->get_name(), $this->lang['scm.module.title'] . ' - ' . GeneralConfig::load()->get_site_name(), $page);
+        }
 		else
+        {
 			$graphical_environment->set_page_title($this->lang['category.categories'], $this->lang['scm.module.title'] . ' - ' . GeneralConfig::load()->get_site_name(), $page);
+        }
         $description = StringVars::replace_vars($this->lang['scm.seo.description.categories'], ['site' => GeneralConfig::load()->get_site_name()]);
         $graphical_environment->get_seo_meta_data()->set_description($description);
 		$graphical_environment->get_seo_meta_data()->set_canonical_url(ScmUrlBuilder::display_category($this->get_category()->get_id(), $this->get_category()->get_rewrited_name(), $page));
@@ -193,19 +205,23 @@ class ScmCategoryController extends DefaultModuleController
 		$breadcrumb = $graphical_environment->get_breadcrumb();
 		$breadcrumb->add($this->lang['scm.module.title'], ScmUrlBuilder::home());
         if ($config->get_homepage() != ScmConfig::CATEGORIES)
-		$breadcrumb->add($this->lang['category.categories'], ScmUrlBuilder::display_category(0, 'root'));
+        {
+            $breadcrumb->add($this->lang['category.categories'], ScmUrlBuilder::display_category(0, 'root'));
+        }
 
 		$categories = array_reverse(CategoriesService::get_categories_manager('scm')->get_parents($this->get_category()->get_id(), true));
 		foreach ($categories as $id => $category)
 		{
 			if ($category->get_id() != Category::ROOT_CATEGORY)
+            {
 				$breadcrumb->add($category->get_name(), ScmUrlBuilder::display_category($category->get_id(), $category->get_rewrited_name(), ($category->get_id() == $this->get_category()->get_id() ? $page : 1)));
+            }
 		}
 
 		return $response;
 	}
 
-	public static function get_view()
+	public static function get_view(): FileTemplate
 	{
 		$object = new self('scm');
 		$object->init();

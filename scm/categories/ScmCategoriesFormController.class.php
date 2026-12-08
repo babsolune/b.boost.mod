@@ -3,13 +3,13 @@
  * @copyright   &copy; 2005-2026 PHPBoost
  * @license     https://www.gnu.org/licenses/gpl-3.0.html GNU/GPL-3.0
  * @author      Sebastien LARTIGUE <babsolune@phpboost.com>
- * @version     PHPBoost 6.1 - last update: 2024 06 12
+ * @version     PHPBoost 6.1 - last update: 2026 12 08
  * @since       PHPBoost 6.0 - 2024 06 12
 */
 
 class ScmCategoriesFormController extends DefaultCategoriesFormController
 {
-	protected function build_form(HTTPRequestCustom $request)
+	protected function build_form(HTTPRequestCustom $request): void
 	{
 		self::$lang = LangLoader::get_all_langs('scm');
 		$form = new HTMLForm(self::class);
@@ -25,9 +25,12 @@ class ScmCategoriesFormController extends DefaultCategoriesFormController
 		$fieldset->add_field(new FormFieldCheckbox('personalize_rewrited_name', self::$lang['form.rewrited.title.personalize'], $this->get_category()->rewrited_name_is_personalized(),
 			[
 				'events' => ['click' => '
-					if (HTMLForms.getField("personalize_rewrited_name").getValue()) {
+					if (HTMLForms.getField("personalize_rewrited_name").getValue())
+                    {
 						HTMLForms.getField("rewrited_name").enable();
-					} else {
+					}
+                    else
+                    {
 						HTMLForms.getField("rewrited_name").disable();
 					}'
 				]
@@ -42,11 +45,14 @@ class ScmCategoriesFormController extends DefaultCategoriesFormController
 			[new FormFieldConstraintRegex('`^[a-z0-9\-]+$`iu')]
 		));
 
-		if ($this->get_category()->is_allowed_to_have_childs()) {
+		if ($this->get_category()->is_allowed_to_have_childs())
+        {
 			$search_category_children_options = new SearchCategoryChildrensOptions();
 
 			if ($this->get_category()->get_id())
+            {
 				$search_category_children_options->add_category_in_excluded_categories($this->get_category()->get_id());
+            }
 
 			$fieldset->add_field(self::$categories_manager->get_select_categories_form_field('id_parent', self::$lang['category.location'], $this->get_category()->get_id_parent(), $search_category_children_options));
 		}
@@ -70,9 +76,12 @@ class ScmCategoriesFormController extends DefaultCategoriesFormController
 			[
 				'description' => self::$lang['category.form.authorizations.clue'],
 				'events' => ['click' => '
-					if (HTMLForms.getField("special_authorizations").getValue()) {
+					if (HTMLForms.getField("special_authorizations").getValue())
+                    {
 						jQuery("#' . self::class . '_authorizations").show();
-					} else {
+					}
+                    else
+                    {
 						jQuery("#' . self::class . '_authorizations").hide();
 					}'
 				]
@@ -111,7 +120,7 @@ class ScmCategoriesFormController extends DefaultCategoriesFormController
 		$this->form = $form;
 	}
 
-	protected function set_properties()
+	protected function set_properties(): void
 	{
 		parent::set_properties();
 		// $this->get_category()->set_additional_property('description', $this->form->get_value('description'));
@@ -130,7 +139,7 @@ class ScmCategoriesFormController extends DefaultCategoriesFormController
 		$this->get_category()->set_authorizations($autorizations);
 	}
 
-	protected function check_authorizations()
+	protected function check_authorizations(): void
 	{
 		if (!ScmAuthorizationsService::check_authorizations()->manage_events())
 		{

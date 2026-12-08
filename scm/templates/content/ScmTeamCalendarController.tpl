@@ -124,7 +124,7 @@
                         </thead>
                         <tbody>
                             # START games #
-                                <tr class="# IF games.C_EXEMPT #bgc notice# ENDIF #">
+                                <tr class="# IF games.C_EXEMPT #bgc notice exempt# ENDIF #">
                                     <td># IF C_IS_DAY #{games.DAY}# ELSE #{games.ROUND}# ENDIF #</td>
                                     # IF NOT C_ONE_DAY #<td>{games.GAME_DATE_SHORT}</td># ENDIF #
                                     <td>{games.GAME_DATE_HOUR_MINUTE}</td>

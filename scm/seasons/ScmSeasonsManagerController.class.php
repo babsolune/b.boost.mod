@@ -9,10 +9,10 @@
 
 class ScmSeasonsManagerController extends DefaultModuleController
 {
-	private $elements_number = 0;
-	private $ids = [];
+	private int $elements_number = 0;
+	private array $ids = [];
 
-	public function execute(HTTPRequestCustom $request)
+	public function execute(HTTPRequestCustom $request): SiteDisplayResponse
 	{
 		$this->check_authorizations();
 
@@ -23,7 +23,7 @@ class ScmSeasonsManagerController extends DefaultModuleController
 		return $this->generate_response();
 	}
 
-	private function build_table()
+	private function build_table(): int
 	{
 		$columns = [
 			new HTMLTableColumn('ID', 'id_season'),
@@ -68,7 +68,7 @@ class ScmSeasonsManagerController extends DefaultModuleController
 		return $table->get_page_number();
 	}
 
-	private function execute_multiple_delete_if_needed(HTTPRequestCustom $request)
+	private function execute_multiple_delete_if_needed(HTTPRequestCustom $request): void
     {
         if ($request->get_string('delete-selected-elements', false))
         {
@@ -90,7 +90,7 @@ class ScmSeasonsManagerController extends DefaultModuleController
         }
     }
 
-	private function check_authorizations()
+	private function check_authorizations(): void
 	{
 		if (!ScmAuthorizationsService::check_authorizations()->read())
 		{
@@ -99,7 +99,7 @@ class ScmSeasonsManagerController extends DefaultModuleController
 		}
 	}
 
-	private function generate_response($page = 1)
+	private function generate_response(int|string $page = 1): SiteDisplayResponse
 	{
 		$response = new SiteDisplayResponse($this->view);
 

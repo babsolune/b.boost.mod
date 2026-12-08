@@ -3,7 +3,7 @@
  * @copyright   &copy; 2005-2026 PHPBoost
  * @license     https://www.gnu.org/licenses/gpl-3.0.html GNU/GPL-3.0
  * @author      Sebastien LARTIGUE <babsolune@phpboost.com>
- * @version     PHPBoost 6.1 - last update: 2026 03 21
+ * @version     PHPBoost 6.1 - last update: 2026 12 08
  * @since       PHPBoost 6.1 - 2026 03 21
 */
 
@@ -55,7 +55,8 @@ class ScmLobbyProvider extends DefaultModuleLobbyProvider
             WHERE games.game_date > :now
             AND (games.game_home_id = params.favorite_team_id OR games.game_away_id = params.favorite_team_id)
             AND games.game_event_id IN (' . $events_id . ')
-            ORDER BY games.game_date', [
+            ORDER BY games.game_date
+            ', [
                 'now' => $now->get_timestamp()
             ]
         );
@@ -115,7 +116,8 @@ class ScmLobbyProvider extends DefaultModuleLobbyProvider
             WHERE games.game_date < :now
             AND (games.game_home_id = params.favorite_team_id OR games.game_away_id = params.favorite_team_id)
             AND games.game_event_id IN (' . $events_id . ')
-            ORDER BY games.game_date', [
+            ORDER BY games.game_date
+            ', [
                 'now' => $now->get_timestamp()
             ]
         );

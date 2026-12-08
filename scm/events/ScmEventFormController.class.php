@@ -3,16 +3,16 @@
  * @copyright   &copy; 2005-2026 PHPBoost
  * @license     https://www.gnu.org/licenses/gpl-3.0.html GNU/GPL-3.0
  * @author      Sebastien LARTIGUE <babsolune@phpboost.com>
- * @version     PHPBoost 6.1 - last update: 2024 06 12
+ * @version     PHPBoost 6.1 - last update: 2026 12 08
  * @since       PHPBoost 6.0 - 2024 06 12
 */
 
 class ScmEventFormController extends DefaultModuleController
 {
-    private $event;
-    private $is_new_event;
+    private ?ScmEvent $event = null;
+    private bool $is_new_event = false;
 
-	public function execute(HTTPRequestCustom $request)
+	public function execute(HTTPRequestCustom $request): SiteDisplayResponse
 	{
 		$this->check_authorizations();
 
@@ -29,13 +29,13 @@ class ScmEventFormController extends DefaultModuleController
 		return $this->generate_response($this->view);
 	}
 
-	private function build_form(HTTPRequestCustom $request)
+	private function build_form(HTTPRequestCustom $request): void
 	{
         $now = new Date();
         $tomorow = new Date($now->get_timestamp() + 86400, Timezone::USER_TIMEZONE);
 
         $form = new HTMLForm(self::class);
-		$form->set_layout_title($this->event_id() === null ? $this->lang['scm.add.event'] : ($this->lang['scm.edit.event']));
+		$form->set_layout_title($this->event_id() === 0 ? $this->lang['scm.add.event'] : ($this->lang['scm.edit.event']));
 
 		$fieldset = new FormFieldsetHTML('scm', $this->lang['form.parameters']);
 		$form->add_fieldset($fieldset);
@@ -59,15 +59,25 @@ class ScmEventFormController extends DefaultModuleController
 		));
 
         if ($this->get_event()->get_event_type() == ScmEvent::CHAMPIONSHIP)
+        {
             $description = $this->lang['scm.championship.clue'];
+        }
         elseif ($this->get_event()->get_event_type() == ScmEvent::CUP)
+        {
             $description = $this->lang['scm.cup.clue'];
+        }
         elseif ($this->get_event()->get_event_type() == ScmEvent::TOURNAMENT)
+        {
             $description = $this->lang['scm.tournament.clue'];
+        }
         elseif ($this->get_event()->get_event_type() == ScmEvent::PRACTICE)
+        {
             $description = $this->lang['scm.practice.clue'];
+        }
         else
+        {
             $description = '';
+        }
 		$fieldset->add_field(new FormFieldSimpleSelectChoice('event_type', $this->lang['scm.event.type'], $this->get_event()->get_event_type(),
 			[
 				new FormFieldSelectChoiceOption('', ''),
@@ -80,15 +90,24 @@ class ScmEventFormController extends DefaultModuleController
                 'required' => true,
                 'description' => $description,
                 'events' => ['change' => '
-                    if (HTMLForms.getField("event_type").getValue() == "'. ScmEvent::CHAMPIONSHIP .'") {
+                    if (HTMLForms.getField("event_type").getValue() == "'. ScmEvent::CHAMPIONSHIP .'")
+                    {
                         jQuery(this).closest(".form-element").find(".field-description").html("' . $this->lang['scm.championship.clue'] . '");
-                    } else if (HTMLForms.getField("event_type").getValue() == "'. ScmEvent::CUP .'") {
+                    }
+                    else if (HTMLForms.getField("event_type").getValue() == "'. ScmEvent::CUP .'")
+                    {
                         jQuery(this).closest(".form-element").find(".field-description").html("' . $this->lang['scm.cup.clue'] . '");
-                    } else if  (HTMLForms.getField("event_type").getValue() == "'. ScmEvent::TOURNAMENT .'") {
+                    }
+                    else if  (HTMLForms.getField("event_type").getValue() == "'. ScmEvent::TOURNAMENT .'")
+                    {
                         jQuery(this).closest(".form-element").find(".field-description").html("' . $this->lang['scm.tournament.clue'] . '");
-                    } else if  (HTMLForms.getField("event_type").getValue() == "'. ScmEvent::PRACTICE .'") {
+                    }
+                    else if  (HTMLForms.getField("event_type").getValue() == "'. ScmEvent::PRACTICE .'")
+                    {
                         jQuery(this).closest(".form-element").find(".field-description").html("' . $this->lang['scm.practice.clue'] . '");
-                    } else {
+                    }
+                    else
+                    {
                         jQuery(this).closest(".form-element").find(".field-description").html("");
                     }
                 ']
@@ -117,10 +136,13 @@ class ScmEventFormController extends DefaultModuleController
         $fieldset->add_field(new FormFieldCheckbox('is_sub', $this->lang['scm.event.is.sub'], $this->get_event()->get_is_sub(),
             [
                 'events' => ['click' => '
-                    if (HTMLForms.getField("is_sub").getValue()) {
+                    if (HTMLForms.getField("is_sub").getValue())
+                    {
                         HTMLForms.getField("master_id").enable();
                         HTMLForms.getField("sub_order").enable();
-                    } else {
+                    }
+                    else
+                    {
                         HTMLForms.getField("master_id").disable();
                         HTMLForms.getField("sub_order").disable();
                     }
@@ -183,13 +205,17 @@ class ScmEventFormController extends DefaultModuleController
                 ],
 				[
 					'events' => ['change' => '
-						if (HTMLForms.getField("published").getValue() == ' . ScmEvent::DEFERRED_PUBLICATION . ') {
+						if (HTMLForms.getField("published").getValue() == ' . ScmEvent::DEFERRED_PUBLICATION . ')
+                        {
 							jQuery("#' . self::class . '_publishing_start_date_field").show();
 							HTMLForms.getField("end_date_enabled").enable();
-							if (HTMLForms.getField("end_date_enabled").getValue()) {
+							if (HTMLForms.getField("end_date_enabled").getValue())
+                            {
 								HTMLForms.getField("publishing_end_date").enable();
 							}
-						} else {
+						}
+                        else
+                        {
 							jQuery("#' . self::class . '_publishing_start_date_field").hide();
 							HTMLForms.getField("end_date_enabled").disable();
 							HTMLForms.getField("publishing_end_date").disable();
@@ -206,9 +232,12 @@ class ScmEventFormController extends DefaultModuleController
 				[
 					'hidden' => ($request->is_post_method() ? ($request->get_postint(self::class . '_publication_state', 0) != ScmEvent::DEFERRED_PUBLICATION) : ($this->get_event()->get_publishing_state() != ScmEvent::DEFERRED_PUBLICATION)),
 					'events' => ['click' => '
-						if (HTMLForms.getField("end_date_enabled").getValue()) {
+						if (HTMLForms.getField("end_date_enabled").getValue())
+                        {
 							HTMLForms.getField("publishing_end_date").enable();
-						} else {
+						}
+                        else
+                        {
 							HTMLForms.getField("publishing_end_date").disable();
 						}'
                     ]
@@ -231,7 +260,7 @@ class ScmEventFormController extends DefaultModuleController
 		$this->form = $form;
 	}
 
-	private function save()
+	private function save(): void
 	{
 		$event = $this->get_event();
 
@@ -259,7 +288,9 @@ class ScmEventFormController extends DefaultModuleController
 		$event->set_sources($this->form->get_value('sources'));
 
 		if (CategoriesService::get_categories_manager()->get_categories_cache()->has_categories())
+        {
 			$event->set_id_category($this->form->get_value('id_category')->get_raw_value());
+        }
 
 		$event->set_sources($this->form->get_value('sources'));
 
@@ -268,14 +299,20 @@ class ScmEventFormController extends DefaultModuleController
 			$event->clean_publishing_start_and_end_date();
 
 			if (ScmAuthorizationsService::check_authorizations($event->get_id_category())->contribution() && !ScmAuthorizationsService::check_authorizations($event->get_id_category())->write())
+            {
 				$event->set_publishing_state(ScmEvent::NOT_PUBLISHED);
+            }
 		}
 		else
 		{
 			if ($this->form->get_value('update_creation_date'))
+            {
 				$event->set_creation_date(new Date());
+            }
 			else
+            {
 				$event->set_creation_date($this->form->get_value('creation_date'));
+            }
 
 			$event->set_publishing_state($this->form->get_value('published')->get_raw_value());
 			if ($event->get_publishing_state() == ScmEvent::DEFERRED_PUBLICATION)
@@ -293,7 +330,9 @@ class ScmEventFormController extends DefaultModuleController
 				}
 
 				if (!in_array($publishing_start_date->get_timestamp(), $deferred_operations))
+                {
 					$deferred_operations[] = $publishing_start_date->get_timestamp();
+                }
 
 				if ($this->form->get_value('end_date_enabled'))
 				{
@@ -308,16 +347,22 @@ class ScmEventFormController extends DefaultModuleController
 					}
 
 					if (!in_array($publishing_end_date->get_timestamp(), $deferred_operations))
+                    {
 						$deferred_operations[] = $publishing_end_date->get_timestamp();
+                    }
 				}
 				else
+                {
 					$event->clean_publishing_end_date();
+                }
 
 				$this->config->set_deferred_operations($deferred_operations);
 				ScmConfig::save();
 			}
 			else
+            {
 				$event->clean_publishing_start_and_end_date();
+            }
 		}
 
 		if ($this->is_new_event)
@@ -344,7 +389,7 @@ class ScmEventFormController extends DefaultModuleController
 		ScmEventService::clear_cache();
 	}
 
-    private function get_events_list() : array
+    private function get_events_list(): array
     {
         $options = [];
 		$cache = ScmEventCache::load();
@@ -362,14 +407,16 @@ class ScmEventFormController extends DefaultModuleController
             $division = ScmDivisionService::get_division($event['division_id'])->get_division_name();
 
             if (!$event['is_sub'])
+            {
                 $options[] = new FormFieldSelectChoiceOption($category . ' - ' . $division . ' - ' . $season, $event['id']);
+            }
 			$i++;
 		}
 
 		return $options;
     }
 
-	private function get_seasons_list()
+	private function get_seasons_list(): array
 	{
 		$options = [];
 		$cache = ScmSeasonCache::load();
@@ -388,7 +435,7 @@ class ScmEventFormController extends DefaultModuleController
 		return $options;
 	}
 
-	private function get_divisions_list()
+	private function get_divisions_list(): array
 	{
 		$options = [];
 		$divisions_list = ScmDivisionCache::load()->get_divisions();
@@ -408,16 +455,19 @@ class ScmEventFormController extends DefaultModuleController
 		return $options;
 	}
 
-	private function get_event()
+	private function get_event(): ScmEvent
 	{
 		if ($this->event === null)
 		{
 			$id = AppContext::get_request()->get_getint('id', 0);
 			if (!empty($id))
 			{
-				try {
+				try
+                {
 					$this->event = ScmEventService::get_event($id);
-				} catch (RowNotFoundException $e) {
+				}
+                catch (RowNotFoundException $e)
+                {
 					$error_controller = PHPBoostErrors::unexisting_page();
 					DispatchManager::redirect($error_controller);
 				}
@@ -432,16 +482,16 @@ class ScmEventFormController extends DefaultModuleController
 		return $this->event;
 	}
 
-    private function event_id()
+    private function event_id(): int
     {
         return $this->get_event()->get_id();
     }
 
-	private function check_authorizations()
+	private function check_authorizations(): void
 	{
 		$event = $this->get_event();
 
-		if ($event->get_id() === null)
+		if ($event->get_id() === 0)
 		{
 			if (!$event->is_authorized_to_add())
 			{
@@ -464,16 +514,20 @@ class ScmEventFormController extends DefaultModuleController
 		}
 	}
 
-	private function redirect()
+	private function redirect(): void
 	{
 		$event = $this->get_event();
 
 		if ($event->is_published())
 		{
 			if ($this->is_new_event)
+            {
 				AppContext::get_response()->redirect(ScmUrlBuilder::event_home($event->get_id(), $event->get_event_slug()), StringVars::replace_vars($this->lang['scm.message.success.add'], ['title' => $event->get_event_name()]));
+            }
 			else
+            {
 				AppContext::get_response()->redirect(($this->form->get_value('referrer') ? $this->form->get_value('referrer') : ScmUrlBuilder::event_home($event->get_id(), $event->get_event_slug())), StringVars::replace_vars($this->lang['scm.message.success.edit'], ['title' => $event->get_event_name()]));
+            }
 		}
 		else
 		{
@@ -484,7 +538,7 @@ class ScmEventFormController extends DefaultModuleController
 		}
 	}
 
-	private function generate_response(View $view)
+	private function generate_response(View $view): SiteDisplayResponse
 	{
 		$event = $this->get_event();
         $category = $event->get_category();
@@ -497,7 +551,7 @@ class ScmEventFormController extends DefaultModuleController
 		$breadcrumb = $graphical_environment->get_breadcrumb();
 		$breadcrumb->add($this->lang['scm.module.title'], ScmUrlBuilder::home());
 
-		if ($event->get_id() === null)
+		if ($event->get_id() === 0)
 		{
 			$breadcrumb->add($this->lang['scm.add.event'], ScmUrlBuilder::add($event->get_id_category()));
 			$graphical_environment->set_page_title($this->lang['scm.add.event'], $this->lang['scm.module.title'] . ' - ' . GeneralConfig::load()->get_site_name());
@@ -507,7 +561,9 @@ class ScmEventFormController extends DefaultModuleController
 		else
 		{
 			if (!AppContext::get_session()->location_id_already_exists($location_id))
+            {
 				$graphical_environment->set_location_id($location_id);
+            }
 
 			$graphical_environment->set_page_title($this->lang['scm.edit.event'], $event->get_event_name() . ($category->get_id() != Category::ROOT_CATEGORY ? ' - ' . $category->get_name() : '') . ' - ' . $this->lang['scm.module.title'] . ' - ' . GeneralConfig::load()->get_site_name());
 			$graphical_environment->get_seo_meta_data()->set_description($this->lang['scm.edit.event']);
@@ -517,7 +573,9 @@ class ScmEventFormController extends DefaultModuleController
 			foreach ($categories as $id => $category)
 			{
 				if ($category->get_id() != Category::ROOT_CATEGORY)
+                {
 					$breadcrumb->add($category->get_name(), ScmUrlBuilder::display_category($category->get_id(), $category->get_rewrited_name()));
+                }
 			}
 			$category = $event->get_category();
 			$breadcrumb->add($event->get_event_name(), ScmUrlBuilder::event_home($event->get_id(), $event->get_event_slug()));

@@ -3,16 +3,16 @@
  * @copyright   &copy; 2005-2026 PHPBoost
  * @license     https://www.gnu.org/licenses/gpl-3.0.html GNU/GPL-3.0
  * @author      Sebastien LARTIGUE <babsolune@phpboost.com>
- * @version     PHPBoost 6.1 - last update: 2024 06 12
+ * @version     PHPBoost 6.1 - last update: 2026 12 08
  * @since       PHPBoost 6.0 - 2024 06 12
 */
 
 class ScmSeasonFormController extends DefaultModuleController
 {
-	private $season;
-	private $is_new_season;
+	private ?ScmSeason $season = null;
+	private bool $is_new_season = false;
 
-	public function execute(HTTPRequestCustom $request)
+	public function execute(HTTPRequestCustom $request): SiteDisplayResponse
 	{
 		$this->check_authorizations();
 
@@ -29,7 +29,7 @@ class ScmSeasonFormController extends DefaultModuleController
 		return $this->generate_response($this->view);
 	}
 
-	private function build_form(HTTPRequestCustom $request)
+	private function build_form(HTTPRequestCustom $request): void
 	{
 		$form = new HTMLForm(self::class);
 		$form->set_layout_title($this->get_season()->get_id_season() === null ? $this->lang['scm.add.season'] : ($this->lang['scm.edit.season']));
@@ -52,7 +52,7 @@ class ScmSeasonFormController extends DefaultModuleController
 		$this->form = $form;
 	}
 
-    private function get_years_list()
+    private function get_years_list(): array
     {
 		$options = [];
 		$options[] = new FormFieldSelectChoiceOption('', '');
@@ -63,16 +63,19 @@ class ScmSeasonFormController extends DefaultModuleController
         return $options;
     }
 
-	private function get_season()
+	private function get_season(): ScmSeason
 	{
 		if ($this->season === null)
 		{
 			$id = AppContext::get_request()->get_getint('id', 0);
 			if (!empty($id))
 			{
-				try {
+				try
+                {
 					$this->season = ScmSeasonService::get_season($id);
-				} catch (RowNotFoundException $e) {
+				}
+                catch (RowNotFoundException $e)
+                {
 					$error_controller = PHPBoostErrors::unexisting_page();
 					DispatchManager::redirect($error_controller);
 				}
@@ -86,7 +89,7 @@ class ScmSeasonFormController extends DefaultModuleController
 		return $this->season;
 	}
 
-	private function check_authorizations()
+	private function check_authorizations(): void
 	{
 		$season = $this->get_season();
 
@@ -113,7 +116,7 @@ class ScmSeasonFormController extends DefaultModuleController
 		}
 	}
 
-	private function save()
+	private function save(): void
 	{
 		$season = $this->get_season();
 
@@ -121,9 +124,13 @@ class ScmSeasonFormController extends DefaultModuleController
         $season->set_calendar_year($this->form->get_value('calendar_year'));
 
         if ($this->form->get_value('calendar_year'))
+        {
             $season->set_season_name($season->get_first_year());
+        }
         else
-        $season->set_season_name($season->get_first_year() . '-' . $season->get_first_year() + 1);
+        {
+            $season->set_season_name($season->get_first_year() . '-' . $season->get_first_year() + 1);
+        }
 
 		if ($this->is_new_season)
 		{
@@ -138,17 +145,19 @@ class ScmSeasonFormController extends DefaultModuleController
 		ScmEventService::clear_cache();
 	}
 
-	private function redirect()
+	private function redirect(): void
 	{
-		$season = $this->get_season();
-
-        if ($this->is_new_season)
+		if ($this->is_new_season)
+        {
             AppContext::get_response()->redirect(ScmUrlBuilder::manage_seasons());
+        }
         else
+        {
             AppContext::get_response()->redirect(($this->form->get_value('referrer') ? $this->form->get_value('referrer') : ScmUrlBuilder::manage_seasons()));
+        }
 	}
 
-	private function generate_response(View $view)
+	private function generate_response(View $view): SiteDisplayResponse
 	{
 		$season = $this->get_season();
 
@@ -162,15 +171,17 @@ class ScmSeasonFormController extends DefaultModuleController
 
 		if ($season->get_id_season() === null)
 		{
-			$breadcrumb->add($this->lang['scm.add.season'], ScmUrlBuilder::add_season($season->get_id_season()));
+			$breadcrumb->add($this->lang['scm.add.season'], ScmUrlBuilder::add_season());
 			$graphical_environment->set_page_title($this->lang['scm.add.season'], $this->lang['scm.module.title'] . ' - ' . GeneralConfig::load()->get_site_name());
 			$graphical_environment->get_seo_meta_data()->set_description($this->lang['scm.add.season']);
-			$graphical_environment->get_seo_meta_data()->set_canonical_url(ScmUrlBuilder::add_season($season->get_id_season()));
+			$graphical_environment->get_seo_meta_data()->set_canonical_url(ScmUrlBuilder::add_season());
 		}
 		else
 		{
 			if (!AppContext::get_session()->location_id_already_exists($location_id))
+            {
 				$graphical_environment->set_location_id($location_id);
+            }
 
 			$graphical_environment->set_page_title($this->lang['scm.edit.season'], $season->get_season_name() . ' - ' . $this->lang['scm.module.title'] . ' - ' . GeneralConfig::load()->get_site_name());
 			$graphical_environment->get_seo_meta_data()->set_description($this->lang['scm.edit.season']);
